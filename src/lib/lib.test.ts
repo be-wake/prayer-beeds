@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { CHARACTERS } from '../content/glossary.ts';
+import { LINES, VERSES } from '../content/chalisa.ts';
+import { SCRIPTS } from '../content/scripts.ts';
+import { accessFor } from './access.ts';
+import { buildQuiz } from './quiz.ts';
+import { daysLabel, upcomingReminders, type Reminder } from './reminders.ts';
+import { bestStreak, currentStreak, week } from './streak.ts';
+import { transliterate } from './transliterate.ts';
+
+test('the text has 2 dohas, 40 chaupais and a closing doha', () => {
+  assert.equal(VERSES.length, 43);
+  assert.deepEqual([VERSES[0].id, VERSES[1].id, VERSES[2].id, VERSES[41].id, VERSES[42].id], ['d1', 'd2', 'c1', 'c40', 'd3']);
+  for (const v of VERSES) assert.equal(v.lines.length, v.kind === 'doha' ? 4 : 2, v.id);
+});
+
+test('every glossed word and glossary name appears in its verse', () => {
+  for (const v of VERSES) for (const w of v.words) {
+    assert.ok(w.meaning, `${v.id} ${w.word}`);
+    assert.ok(v.lines.join(' ').replace(/[।॥]/g, '').includes(w.word), `${v.id} ${w.word}`);
+  }
+  for (const c of CHARACTERS) for (const { word, verseId } of c.calledAs) {
+    assert.ok(VERSES.find((v) => v.id === verseId)?.lines.join(' ').includes(word), `${c.id} ${word}`);
+  }
+});
+
+test('transliteration leaves no Devanagari letters or unassigned code points', () => {
+  for (const { id } of SCRIPTS) for (const { text } of LINES) {
+    const out = transliterate(text, id);
+    assert.doesNotMatch(out, /\p{Cn}/u, `${id}: ${out}`);
+    if (id !== 'devanagari' && id !== 'marathi') assert.doesNotMatch(out, /[\u0900-\u0963]/, `${id}: ${out}`);
+  }
+});
+
+test('transliteration spells known words correctly', () => {
+  assert.equal(transliterate('जय हनुमान ज्ञान गुन सागर।', 'roman'), 'Jaya Hanumāna jñāna guna sāgara');
+  assert.equal(transliterate('राम', 'tamil'), 'ராம');
+  assert.equal(transliterate('ज्ञान', 'gurmukhi'), 'ਗਿਆਨ');
+  assert.equal(transliterate('बुद्धि', 'gurmukhi'), 'ਬੁੱਧਿ');
+  assert.equal(transliterate('कंचन', 'bengali'), 'কঞ্চন');
+  assert.equal(transliterate('राम', 'assamese'), 'ৰাম');
+  assert.equal(transliterate('ज्ञान', 'urdu'), 'گیان');
+  assert.equal(transliterate('लाये', 'urdu'), 'لائے');
+});
+
+test('streaks', () => {
+  const today = new Date(2026, 2, 10, 9);
+  assert.equal(currentStreak([], today), 0);
+  assert.equal(currentStreak(['2026-03-08', '2026-03-09'], today), 2, 'today is still open');
+  assert.equal(currentStreak(['2026-03-09', '2026-03-10'], today), 2);
+  assert.equal(currentStreak(['2026-03-08'], today), 0, 'a missed day ends the run');
+  assert.equal(currentStreak(['2026-02-28', '2026-03-01'], new Date(2026, 2, 1)), 2, 'crosses a month');
+  assert.equal(bestStreak(['2026-01-01', '2026-01-02', '2026-01-03', '2026-02-01']), 3);
+  const w = week(['2026-03-09'], today); // a Tuesday
+  assert.deepEqual([w[0].done, w[1].today, w[6].key], [true, true, '2026-03-15']);
+});
+
+test('trial lasts seven days', () => {
+  const start = new Date(2026, 0, 1, 10);
+  const at = (d: number) => accessFor(start.toISOString(), false, new Date(2026, 0, d, 10, 1));
+  assert.equal(at(1).trialDaysLeft, 7);
+  assert.equal(at(7).full, true);
+  assert.deepEqual([at(8).full, at(8).trialDaysLeft], [false, 0]);
+  assert.equal(accessFor(null, false, start).full, false);
+  assert.equal(accessFor(start.toISOString(), true, new Date(2027, 0, 1)).full, true);
+});
+
+const daily: Reminder = { on: true, hour: 4, minute: 30, days: Array(7).fill(true), tone: 'bell', override: null };
+test('a one-time change moves only that day', () => {
+  const now = new Date(2026, 0, 1, 5);
+  const times = (r: Reminder) => upcomingReminders(r, now, 3).map((d) => `${d.getDate()} ${d.getHours()}:${d.getMinutes()}`);
+  assert.deepEqual(times(daily), ['2 4:30', '3 4:30', '4 4:30']);
+  assert.deepEqual(times({ ...daily, override: { date: '2026-01-02', hour: 7, minute: 0 } }), ['2 7:0', '3 4:30', '4 4:30']);
+  assert.deepEqual(times({ ...daily, on: false }), []);
+  assert.equal(upcomingReminders({ ...daily, days: [false, false, true, false, false, false, false] }, now, 30).length, 30);
+  assert.equal(daysLabel([false, false, true, false, false, false, true]), 'Tue and Sat');
+});
+
+test('quizzes offer three different options with one right answer', () => {
+  for (const mode of ['blank', 'next', 'picture'] as const) for (let run = 0; run < 30; run++) {
+    const quiz = buildQuiz(mode, LINES.map((_, i) => i));
+    assert.equal(quiz.length, 10);
+    for (const q of quiz) {
+      assert.equal(new Set(q.options).size, 3);
+      assert.ok(q.options.includes(q.answer));
+    }
+  }
+  assert.equal(buildQuiz('picture', []).length, 0);
+});
