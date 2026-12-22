@@ -1,0 +1,50 @@
+import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
+import { upcomingReminders, type Reminder, type Tone } from './reminders';
+
+const supported = Platform.OS !== 'web';
+const SOUND: Record<Tone, string | false> = { bell: 'temple_bell.wav', default: 'default', silent: false };
+
+if (supported) {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false,
+    }),
+  });
+}
+
+export async function requestNotifications(): Promise<boolean> {
+  if (!supported) return false;
+  if (Platform.OS === 'android') await ensureChannel('default'); // Android 13 asks only once a channel exists
+  return (await Notifications.requestPermissionsAsync()).granted;
+}
+
+/** Android ties the sound to the channel, so each tone has its own. */
+async function ensureChannel(tone: Tone) {
+  const sound = SOUND[tone];
+  await Notifications.setNotificationChannelAsync(`paath-${tone}`, {
+    name: { bell: 'Daily paath, temple bell', default: 'Daily paath', silent: 'Daily paath, silent' }[tone],
+    importance: Notifications.AndroidImportance.HIGH,
+    sound: sound === false ? null : sound,
+  });
+}
+
+let queue: Promise<unknown> = Promise.resolve();
+/** Replaces everything pending. Runs one at a time so quick edits cannot leave duplicates. */
+export function scheduleReminders(reminder: Reminder): Promise<void> {
+  const run = async () => {
+    if (!supported) return;
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    if (!reminder.on || !(await Notifications.getPermissionsAsync()).granted) return;
+    if (Platform.OS === 'android') await ensureChannel(reminder.tone);
+    for (const date of upcomingReminders(reminder, new Date())) {
+      await Notifications.scheduleNotificationAsync({
+        content: { title: 'जय श्री राम', body: 'Your daily paath is waiting.', sound: SOUND[reminder.tone] },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: `paath-${reminder.tone}` },
+      });
+    }
+  };
+  const next = queue.then(run, run);
+  queue = next.catch(() => {});
+  return next;
+}

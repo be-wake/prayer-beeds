@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Hanuman Chalisa",
+    "slug": "hanuman-chalisa",
+    "scheme": "hanumanchalisa",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#FCE3B5",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.example.hanumanchalisa" },
+    "android": {
+      "package": "com.example.hanumanchalisa",
+      "adaptiveIcon": { "backgroundColor": "#B5410F", "foregroundImage": "./assets/icon-foreground.png" }
+    },
+    "web": { "favicon": "./assets/favicon.png", "bundler": "metro", "output": "single" },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      ["expo-splash-screen", { "backgroundColor": "#B5410F", "image": "./assets/icon-foreground.png", "imageWidth": 200 }],
+      ["expo-notifications", { "color": "#9A3412", "sounds": ["./assets/sounds/temple_bell.wav"] }],
+      ["expo-audio", { "microphonePermission": false, "recordAudioAndroid": false, "enableBackgroundPlayback": false }]
+    ]
+  }
+}
