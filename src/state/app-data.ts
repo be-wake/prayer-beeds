@@ -1,9 +1,11 @@
 import type { AvatarId } from '../content/avatars';
+import { sankalpKind } from '../content/sankalps';
 import { SCRIPTS, type ScriptId } from '../content/scripts';
 import { SCALES, type Scale } from '../content/tanpura';
 import { dayKey } from '../lib/dates';
 import type { QuizMode } from '../lib/quiz';
 import type { Reminder } from '../lib/reminders';
+import { withSankalpPaath, type Sankalp } from '../lib/sankalp';
 import { withDefaults } from '../lib/saved';
 import type { ThemePreference } from '../theme/theme';
 
@@ -26,6 +28,8 @@ export type AppData = {
   resume: { day: string; line: number } | null;
   understood: string[];
   quizBest: Partial<Record<QuizMode, number>>;
+  /** The vow the reader is keeping, if any. */
+  sankalp: Sankalp | null;
   scale: Scale;
   theme: ThemePreference;
 };
@@ -34,7 +38,7 @@ export const INITIAL: AppData = {
   onboarded: false, name: '', avatar: 'lotus', script: 'devanagari', showRoman: true,
   reminder: { on: false, hour: 6, minute: 0, second: null, days: Array(7).fill(true), tone: 'bell', override: null },
   trialStart: null, trialSeen: null, subscribed: false, completedDays: [], paathCount: 0, resume: null, understood: [],
-  quizBest: {}, scale: 'cs', theme: 'system',
+  quizBest: {}, sankalp: null, scale: 'cs', theme: 'system',
 };
 
 /** Fills in anything missing or no longer valid in what was saved. */
@@ -43,6 +47,7 @@ export function restore(saved: Record<string, unknown> | null): AppData {
   return {
     ...data,
     reminder: { ...INITIAL.reminder, ...data.reminder },
+    sankalp: data.sankalp && sankalpKind(data.sankalp.kind) ? data.sankalp : null,
     scale: SCALES.some((s) => s.id === data.scale) ? data.scale : INITIAL.scale,
     script: SCRIPTS.some((s) => s.id === data.script) ? data.script : INITIAL.script,
   };
@@ -52,6 +57,7 @@ export const withPaathDone = (data: AppData, now: Date): AppData => ({
   ...data,
   completedDays: [...new Set([...data.completedDays, dayKey(now)])],
   paathCount: data.paathCount + 1,
+  sankalp: data.sankalp && withSankalpPaath(data.sankalp, now),
   resume: null,
 });
 

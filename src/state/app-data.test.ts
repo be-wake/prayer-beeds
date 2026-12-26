@@ -14,6 +14,13 @@ test('a second paath on the same day counts, but the day is kept once', () => {
   expect(withPaathDone(once, now)).toMatchObject({ completedDays: ['2026-03-10'], paathCount: 2 });
 });
 
+test('a paath also counts towards the sankalp, and an unknown sankalp is let go', () => {
+  const sankalp = { kind: 'days-11', perDay: 1, start: '2026-03-10', paaths: {}, continuedOn: null };
+  expect(withPaathDone({ ...INITIAL, sankalp }, now).sankalp?.paaths).toEqual({ '2026-03-10': 1 });
+  expect(restore({ sankalp })).toMatchObject({ sankalp });
+  expect(restore({ sankalp: { ...sankalp, kind: 'gone' } }).sankalp).toBeNull();
+});
+
 test('only today’s place is resumed', () => {
   expect(lineToResume({ resume: { day: '2026-03-10', line: 7 } }, now)).toBe(7);
   expect(lineToResume({ resume: { day: '2026-03-09', line: 7 } }, now)).toBe(0);
