@@ -1,11 +1,12 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { upcomingReminders, type Reminder, type Tone } from './reminders';
+import { reminderPlan, type Reminder, type Tone } from './reminders';
 
-const supported = Platform.OS !== 'web';
+/** Browsers cannot schedule reminders, so the web version does not offer them. */
+export const remindersSupported = Platform.OS !== 'web';
 const SOUND: Record<Tone, string | false> = { bell: 'temple_bell.wav', default: 'default', silent: false };
 
-if (supported) {
+if (remindersSupported) {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false,
@@ -14,7 +15,7 @@ if (supported) {
 }
 
 export async function requestNotifications(): Promise<boolean> {
-  if (!supported) return false;
+  if (!remindersSupported) return false;
   if (Platform.OS === 'android') await ensureChannel('default'); // Android 13 asks only once a channel exists
   return (await Notifications.requestPermissionsAsync()).granted;
 }
@@ -33,14 +34,21 @@ let queue: Promise<unknown> = Promise.resolve();
 /** Replaces everything pending. Runs one at a time so quick edits cannot leave duplicates. */
 export function scheduleReminders(reminder: Reminder): Promise<void> {
   const run = async () => {
-    if (!supported) return;
+    if (!remindersSupported) return;
     await Notifications.cancelAllScheduledNotificationsAsync();
     if (!reminder.on || !(await Notifications.getPermissionsAsync()).granted) return;
     if (Platform.OS === 'android') await ensureChannel(reminder.tone);
-    for (const date of upcomingReminders(reminder, new Date())) {
+    const { SchedulableTriggerInputTypes: Type } = Notifications;
+    const channelId = `paath-${reminder.tone}`;
+    const plan = reminderPlan(reminder, new Date());
+    const triggers: Notifications.SchedulableNotificationTriggerInput[] = plan.kind === 'dates'
+      ? plan.dates.map((date) => ({ type: Type.DATE, date, channelId }))
+      // Expo counts Sunday as 1.
+      : plan.weekdays.map((day) => ({ type: Type.WEEKLY, weekday: day + 1, hour: plan.hour, minute: plan.minute, channelId }));
+    for (const trigger of triggers) {
       await Notifications.scheduleNotificationAsync({
         content: { title: 'जय श्री राम', body: 'Your daily paath is waiting.', sound: SOUND[reminder.tone] },
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: `paath-${reminder.tone}` },
+        trigger,
       });
     }
   };

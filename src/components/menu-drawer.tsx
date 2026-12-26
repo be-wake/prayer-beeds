@@ -29,7 +29,7 @@ export function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     const message = `Read the Hanuman Chalisa with me, verse by verse.${config.storeUrl ? ` ${config.storeUrl}` : ''}`;
     try { await Share.share({ message }); } catch { toast('Sharing is not available here', 'note'); }
   };
-  const rate = () => (config.storeUrl ? Linking.openURL(config.storeUrl) : (onClose(), toast('Ratings open when the app is on the store', 'note')));
+  const { storeUrl } = config;
 
   return (
     <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose}>
@@ -49,8 +49,8 @@ export function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             </View>
             <Row icon="person" title="Profile" onPress={() => go('/profile')} />
             <Row icon="share" title="Share the app" onPress={share} />
-            <Row icon="star" title="Rate us" onPress={rate} />
-            <Row icon="message" title="Give feedback" onPress={() => go('/feedback')} />
+            {storeUrl && <Row icon="star" title="Rate us" onPress={() => Linking.openURL(storeUrl)} />}
+            {config.supportEmail && <Row icon="message" title="Give feedback" onPress={() => go('/feedback')} />}
             <Row icon="settings" title="Settings" onPress={() => go('/settings')} />
           </ScrollView>
         </Animated.View>

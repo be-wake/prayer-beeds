@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { DayPicker, TimePicker } from '../../components/pickers';
@@ -8,15 +7,15 @@ import { useToast } from '../../components/toast';
 import { Button, Card } from '../../components/ui';
 import { requestNotifications } from '../../lib/notifications';
 import { useApp } from '../../state/app-state';
+import { useFinishSetup } from '../../state/use-finish-setup';
 
 export default function RemindSetup() {
   const { data, colors, update } = useApp();
-  const router = useRouter();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const { reminder } = data;
 
-  const next = () => router.push('/trial?from=setup');
+  const next = useFinishSetup();
   const turnOn = async () => {
     setBusy(true);
     const allowed = await requestNotifications().catch(() => false);
@@ -26,7 +25,7 @@ export default function RemindSetup() {
     next();
   };
   return (
-    <Screen wide header={<Header title="Reminder" hindi="स्मरण" detail="Step 3 of 3" />}
+    <Screen wide header={<Header title="Reminder" hindi="स्मरण" detail="Step 2 of 2" />}
       footer={<><Button label="Remind me" loading={busy} disabled={!reminder.days.some(Boolean)} onPress={turnOn} /><Button kind="text" label="Not now" onPress={next} /></>}>
       <T kind="h1" style={{ marginTop: 20 }}>When will you read?</T>
       <T kind="lead" color={colors.muted} style={{ marginTop: 6, marginBottom: 18 }}>A gentle reminder at the same time each day helps the paath settle in.</T>

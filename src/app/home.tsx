@@ -15,6 +15,7 @@ import { sceneArt } from '../content/art';
 import { LINES, VERSES, verseName } from '../content/chalisa';
 import { CHARACTERS } from '../content/glossary';
 import { clockLabel, dayKey } from '../lib/dates';
+import { remindersSupported } from '../lib/notifications';
 import { daysLabel } from '../lib/reminders';
 import { useApp } from '../state/app-state';
 import { art, radius } from '../theme/tokens';
@@ -37,7 +38,7 @@ export default function Home() {
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, paddingTop: 8 }}>
           <IconButton icon="menu" label="Open menu" onPress={() => setMenu(true)} />
           <View style={{ flexDirection: 'row' }}>
-            <IconButton icon="bell" label="Reminders" onPress={() => router.push('/reminders')} />
+            {remindersSupported && <IconButton icon="bell" label="Reminders" onPress={() => router.push('/reminders')} />}
             <IconButton icon="settings" label="Settings" onPress={() => router.push('/settings')} />
           </View>
         </View>
@@ -54,7 +55,7 @@ export default function Home() {
 
         <SectionHeader title="Today’s paath" hindi="आज का पाठ" />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={290} decelerationRate="fast" style={{ marginHorizontal: -20, marginBottom: -20 }} contentContainerStyle={{ gap: 14, paddingHorizontal: 20, paddingBottom: 26 }}>
-          <PaathCard tone="read" hindi="दर्शन पाठ" eyebrow="With art" gradient={['#C9A23A', '#B5601F', '#8E2A10']} source={sceneArt.home} drift window={<Lotus size={118} />}
+          <PaathCard tone="read" hindi="दर्शन पाठ" eyebrow={sceneArt.home ? 'With art' : 'Line by line'} gradient={['#C9A23A', '#B5601F', '#8E2A10']} source={sceneArt.home} drift window={<Lotus size={118} />}
             title={resume ? 'Continue your Paath' : doneToday ? 'Read once more' : 'Begin your Paath'}
             detail={resume ? `From ${verseName(VERSES[LINES[resume].verseIndex])}` : doneToday ? 'Today’s paath is done' : 'Your daily paath is waiting'}
             onPress={() => router.push('/reader')} />
@@ -86,10 +87,10 @@ export default function Home() {
           <Tile icon="people" title="About Hanuman" detail={`${CHARACTERS.length} names and stories`} href="/glossary" />
         </View>
 
-        <SectionHeader title="Reminder" hindi="स्मरण" />
-        <Card style={{ paddingVertical: 4 }}>
+        {remindersSupported && <SectionHeader title="Reminder" hindi="स्मरण" />}
+        {remindersSupported && <Card style={{ paddingVertical: 4 }}>
           <Row first icon="clock" title={reminder.on ? clockLabel(reminder.hour, reminder.minute) : 'No reminder set'} detail={reminder.on ? daysLabel(reminder.days) : 'Choose a time to read each day'} onPress={() => router.push('/reminders')} />
-        </Card>
+        </Card>}
       </Screen>
       <MenuDrawer open={menu} onClose={() => setMenu(false)} />
     </>

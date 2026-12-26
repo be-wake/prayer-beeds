@@ -10,7 +10,7 @@ import { useApp } from '../state/app-state';
 import { MAX_WIDTH } from '../theme/tokens';
 
 const SLIDES: { scene: SceneId; hindi: string; title: string; body: string }[] = [
-  { scene: 'intro1', hindi: 'चित्रित श्री हनुमान चालीसा', title: 'The Chalisa, painted verse by verse', body: 'Contemporary paintings of Hanuman lead you through all 43 verses, in the script you read best.' },
+  { scene: 'intro1', hindi: 'श्री हनुमान चालीसा', title: 'The Chalisa, verse by verse', body: 'Read all 43 verses at your own pace, in the script you read best.' },
   { scene: 'intro2', hindi: 'अर्थ सहित', title: 'Know what you are saying to Hanuman', body: 'Word-by-word meanings and the stories behind each line.' },
   { scene: 'intro3', hindi: 'अगली पीढ़ी के लिए', title: 'Pass it on to your children', body: 'Gentle recall games help the lines stay in memory, for you and for them.' },
   { scene: 'intro4', hindi: 'हर दिन एक पाठ', title: 'Through hard days, one paath at a time', body: 'A quiet daily reminder, and a lotus for every day you read.' },

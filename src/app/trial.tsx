@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Icon } from '../components/icon';
@@ -9,6 +9,7 @@ import { Button, Card, Press } from '../components/ui';
 import { config } from '../config';
 import { TRIAL_DAYS } from '../lib/access';
 import { useApp } from '../state/app-state';
+import { useResetTo } from '../state/use-reset-to';
 import { radius } from '../theme/tokens';
 
 const INCLUDED = ['Word-by-word meanings in the reader', 'Study every verse with its story', 'Recall games to learn it by heart'];
@@ -22,18 +23,20 @@ export default function Trial() {
   const { access, colors, update } = useApp();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const router = useRouter();
+  const resetTo = useResetTo();
   const toast = useToast();
   const [plan, setPlan] = useState<(typeof PLANS)[number]['id']>('yearly');
   const leave = () => {
     if (from !== 'setup') return router.canGoBack() ? router.back() : router.replace('/home');
     update({ onboarded: true });
-    router.dismissTo('/home');
+    resetTo('/home');
   };
   const start = () => {
     update({ trialStart: new Date().toISOString() });
     toast(`Your ${TRIAL_DAYS} free days begin today`);
     leave();
   };
+  if (!config.payments) return <Redirect href="/home" />;
   return (
     <Screen wide header={<Header title={access.trialUsed ? 'Plans' : 'Free trial'} />}
       footer={access.trialUsed

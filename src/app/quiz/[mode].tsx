@@ -21,7 +21,7 @@ export default function Quiz() {
   const { mode } = useLocalSearchParams<{ mode: QuizMode }>();
   const { data, access, colors, update } = useApp();
   const router = useRouter();
-  const [questions, setQuestions] = useState(() => (mode in ASK ? buildQuiz(mode, paintedLines()) : []));
+  const [questions, setQuestions] = useState(() => (Object.keys(ASK).includes(mode) ? buildQuiz(mode, paintedLines()) : []));
   const [at, setAt] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [score, setScore] = useState(0);

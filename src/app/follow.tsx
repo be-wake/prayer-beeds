@@ -11,6 +11,7 @@ import { Icon } from '../components/icon';
 import { VerseLines } from '../components/verse-lines';
 import { LINES, VERSES, verseName } from '../content/chalisa';
 import { useApp } from '../state/app-state';
+import { useStayAwake } from '../state/use-stay-awake';
 import { useTanpura } from '../state/use-tanpura';
 
 /** Seconds per line: 92 lines come to a little over nine minutes. */
@@ -29,6 +30,7 @@ export default function FollowAlong() {
   const { verseIndex, lineIndex } = LINES[index];
   const verse = VERSES[verseIndex];
   const ended = second >= total;
+  useStayAwake(playing && !ended);
 
   useEffect(() => {
     if (!playing || ended) return;
