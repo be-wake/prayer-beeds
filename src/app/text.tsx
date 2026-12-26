@@ -19,7 +19,7 @@ export default function TextPaath() {
   const [read, setRead] = useState<string[]>([]);
   const mark = (id: string) => setRead(read.includes(id) ? read.filter((r) => r !== id) : [...read, id]);
   return (
-    <Screen footer={<Button label="Offer your prayer" onPress={() => router.replace('/prayer')} />} header={<><Header title="Text only" detail={read.length ? `${read.length} of ${VERSES.length} verses` : 'About 8 minutes'} right={<TanpuraControls tanpura={tanpura} />} /><ProgressBar label="Verses read" value={read.length / VERSES.length} /></>}>
+    <Screen footer={<Button label="Offer your prayer" onPress={() => router.replace('/prayer')} />} header={<><Header title="Text only" hindi="केवल पाठ" detail={read.length ? `${read.length} of ${VERSES.length} verses` : 'About 8 minutes'} right={<TanpuraControls tanpura={tanpura} />} /><ProgressBar label="Verses read" value={read.length / VERSES.length} /></>}>
       <T center kind="hindi" style={{ marginTop: 18, marginBottom: 10 }}>॥ श्री ॥</T>
       <T kind="small" center style={{ marginBottom: 12 }}>Tap a flower as you finish each verse</T>
       <Card style={{ gap: 18, paddingVertical: 22 }}>

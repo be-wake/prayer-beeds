@@ -7,11 +7,11 @@ import { openApp, savedData } from '../open-app';
 const press = async (label: string) => fireEvent.press(screen.getByLabelText(label));
 afterEach(() => { config.supportEmail = null; });
 
-test('home counts every paath, and the profile shows the milestone ahead', async () => {
+test('home counts every paath and shows the milestone ahead', async () => {
   await openApp('/home', { paathCount: 14 });
-  expect(screen.getByText('14 paaths so far')).toBeTruthy();
-  await press('Your profile');
-  expect(screen.getByText('7 paaths to go to 21')).toBeTruthy();
+  expect(screen.getByText('paaths so far')).toBeTruthy();
+  expect(screen.getByText('7 to go')).toBeTruthy();
+  expect(screen.getByText('पाठ १५')).toBeTruthy();
 });
 
 test('the seventh paath is marked as a milestone, the eighth is not', async () => {

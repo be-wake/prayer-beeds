@@ -1,3 +1,4 @@
+import { devanagariNumber } from './labels';
 import { milestoneAt, MILESTONES, nextMilestone } from './milestones';
 
 test('a milestone is reached on its exact paath only', () => {
@@ -17,3 +18,4 @@ test('milestones are listed smallest first', () => {
   expect(counts).toEqual([...counts].sort((a, b) => a - b));
 });
 
+test('Devanagari numerals', () => expect(devanagariNumber(1908)).toBe('१९०८'));
