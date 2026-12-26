@@ -6,7 +6,7 @@ import { FlowerProgress } from '../components/flowers';
 import { Header, Screen } from '../components/screen';
 import { TanpuraControls } from '../components/tanpura-controls';
 import { T } from '../components/text';
-import { Press, StepButton } from '../components/ui';
+import { IconButton, Press } from '../components/ui';
 import { Icon } from '../components/icon';
 import { VerseLines } from '../components/verse-lines';
 import { LINES, VERSES, verseName } from '../content/chalisa';
@@ -33,17 +33,17 @@ export default function FollowAlong() {
     setPlaying(!playing);
   };
   return (
-    <Screen header={<Header title="Follow along" detail={`${clock(second)} of ${clock(FOLLOW_SECONDS)}`} right={<TanpuraControls tanpura={tanpura} />} />}>
-      <View style={{ alignItems: 'center', marginTop: 18, marginBottom: 16 }}><Avatar id="lotus" size={96} /></View>
+    <Screen header={<Header title="Follow along" hindi="श्रवण" detail={`${clock(second)} of ${clock(FOLLOW_SECONDS)}`} right={<TanpuraControls tanpura={tanpura} />} />}>
+      <View style={{ alignItems: 'center', marginTop: 28, marginBottom: 22 }}><Avatar id="lotus" size={150} /></View>
       <View style={{ marginHorizontal: -8 }}><FlowerProgress reached={verseIndex + 1} /></View>
       <T kind="strong" color={colors.tealText} center style={{ marginTop: 18, marginBottom: 6 }}>{verseName(verse)}</T>
       <View style={{ minHeight: 268 }}><VerseLines verse={verse} current={lineIndex} onSelect={(i) => goTo(index - lineIndex + i)} /></View>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 26 }}>
-        <StepButton to="previous" tone="learn" label="Previous line" disabled={index === 0} onPress={() => goTo(index - 1)} />
+        <IconButton icon="back" kind="outline" label="Previous line" disabled={index === 0} onPress={() => goTo(index - 1)} />
         <Press aria-label={playing ? 'Pause' : 'Play'} onPress={toggle} style={{ width: 68, height: 68, borderRadius: 34, backgroundColor: colors.teal, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={playing ? 'pause' : 'play'} size={30} color="#FFFFFF" />
         </Press>
-        <StepButton to="next" tone="learn" label="Next line" onPress={() => goTo(index + 1)} />
+        <IconButton icon="forward" kind="learn" label="Next line" onPress={() => goTo(index + 1)} />
       </View>
     </Screen>
   );

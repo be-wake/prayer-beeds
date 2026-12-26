@@ -17,7 +17,7 @@ const PARTS: { title: string; body: string }[] = [
 export default function Privacy() {
   const { colors } = useTheme();
   return (
-    <Screen header={<Header title="Privacy" />}>
+    <Screen header={<Header title="Privacy" hindi="गोपनीयता" />}>
       <T kind="lead" color={colors.muted} style={{ marginTop: 20 }}>Your paath is between you and Hanuman.</T>
       {PARTS.map(({ title, body }) => (
         <View key={title} style={{ marginTop: 22, gap: 4 }}><T kind="section">{title}</T><T color={colors.body}>{body}</T></View>

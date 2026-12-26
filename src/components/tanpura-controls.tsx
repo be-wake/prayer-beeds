@@ -18,7 +18,7 @@ export function TanpuraControls({ tanpura }: { tanpura: Tanpura }) {
         <T kind="strong" color={colors.tealText} style={{ fontSize: 13, lineHeight: 18 }}>{scaleLabel(tanpura.scale)}</T>
       </Press>
       <IconButton icon={tanpura.on ? 'sound' : 'mute'} active={tanpura.on} label={tanpura.on ? 'Stop tanpura' : 'Play tanpura'} onPress={tanpura.toggle} />
-      <Sheet open={open} onClose={() => setOpen(false)} title="Tanpura">
+      <Sheet open={open} onClose={() => setOpen(false)} title="Tanpura" hindi="तानपुरा">
         <Row first title="Play in the background" trailing={<Toggle label="Play tanpura" on={tanpura.on} onChange={tanpura.toggle} />} />
         <T kind="strong">Scale</T>
         <ScaleGrid value={tanpura.scale} onChange={tanpura.setScale} />

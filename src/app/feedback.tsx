@@ -22,7 +22,7 @@ export default function Feedback() {
   const { supportEmail } = config;
   if (!supportEmail) return <Redirect href="/settings" />;
   return (
-    <Screen header={<Header title="Feedback" />} footer={<Button label="Send by email" disabled={!canSend(text)} onPress={() => send(supportEmail)} />}>
+    <Screen header={<Header title="Feedback" hindi="सुझाव" />} footer={<Button label="Send by email" disabled={!canSend(text)} onPress={() => send(supportEmail)} />}>
       <T kind="h2" style={{ marginTop: 20 }}>How is your paath going?</T>
       <T color={colors.muted} style={{ marginTop: 4, marginBottom: 16 }}>Tell us what helps, and what gets in the way.</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>

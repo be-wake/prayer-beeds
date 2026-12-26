@@ -93,7 +93,7 @@ export function standing(sankalp: Sankalp, kind: SankalpKind, now: Date): Standi
 export function standingLabel(at: Standing, perDay: number): string {
   if (at.status === 'ahead') return 'Not begun yet';
   if (at.status === 'resting') return 'Resting. Your lotuses are kept';
-  if (at.status === 'complete') return 'Every day offered. Jai Hanuman';
+  if (at.status === 'complete') return 'Every day offered. जय हनुमान';
   if (!at.today.counts) return 'No paath needed today';
   if (at.today.done) return at.canEarnBack ? 'One more paath today wins back your grace day' : 'Today is done. See you next time';
   return perDay > 1 ? `${at.today.paaths} of ${perDay} paaths today` : 'Today’s paath is waiting';

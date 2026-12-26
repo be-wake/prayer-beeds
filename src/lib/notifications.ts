@@ -30,7 +30,7 @@ async function ensureChannel(tone: Tone) {
   });
 }
 
-const content = (tone: Tone) => ({ title: 'Jai Shri Ram', body: 'Your daily paath is waiting.', sound: SOUND[tone] });
+const content = (tone: Tone) => ({ title: 'जय श्री राम', body: 'Your daily paath is waiting.', sound: SOUND[tone] });
 
 /** Shows the reminder now, exactly as it will arrive. False when notifications are not allowed. */
 export async function previewReminder(tone: Tone): Promise<boolean> {

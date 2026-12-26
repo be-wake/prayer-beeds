@@ -32,7 +32,7 @@ Press `i`, `a` or `w` for iOS, Android or web, or scan the QR code. The temple b
 
 ### Adding to it
 
-- **A milestone**: a row in `src/lib/milestones.ts`. The profile and the completion screen follow.
+- **A milestone**: a row in `src/lib/milestones.ts`. Home and the completion screen follow.
 - **A sankalp**: a row in `src/content/sankalps.ts`. Its rules (grace days, rest, continuing once) are in `src/lib/sankalp.ts`.
 - **A feedback topic**: a word in `src/lib/feedback.ts`.
 - **Something new to remember**: a field in `AppData` with its default in `INITIAL`. Readers who already have the app get the default.

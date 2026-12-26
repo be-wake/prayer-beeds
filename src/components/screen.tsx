@@ -25,7 +25,7 @@ function RamStrip() {
   );
 }
 
-export function Header({ title, detail, right, onBack }: { title: string; detail?: string; right?: ReactNode; onBack?: () => void }) {
+export function Header({ title, hindi, detail, right, onBack }: { title: string; hindi?: string; detail?: string; right?: ReactNode; onBack?: () => void }) {
   const { colors } = useTheme();
   const router = useRouter();
   const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/home')));
@@ -33,7 +33,10 @@ export function Header({ title, detail, right, onBack }: { title: string; detail
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingHorizontal: 6, backgroundColor: colors.frost, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
       <View style={{ width: 96, alignItems: 'flex-start' }}><IconButton icon="back" label="Back" onPress={back} /></View>
       <View style={{ flex: 1, alignItems: 'center' }}>
-        <T kind="title" numberOfLines={1}>{title}</T>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <T kind="title" numberOfLines={1}>{title}</T>
+          {hindi && <T kind="hindi" style={{ fontSize: 16, lineHeight: 24 }}>{hindi}</T>}
+        </View>
         {detail && <T kind="small" color={colors.caption} style={{ fontSize: 12, lineHeight: 16 }}>{detail}</T>}
       </View>
       <View style={{ width: 96, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' }}>{right}</View>

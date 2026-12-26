@@ -1,7 +1,6 @@
 export * from './press';
 export * from './button';
 export * from './icon-button';
-export * from './step-button';
 export * from './card';
 export * from './section-header';
 export * from './chip';

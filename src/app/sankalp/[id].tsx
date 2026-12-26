@@ -30,7 +30,7 @@ export default function SankalpDetail() {
   const mine = held?.kind.id === id ? held : null;
   if (!kind || (!mine && !isOffered(kind, now))) return <Redirect href="/home" />;
 
-  const header = <Header title="Sankalp" />;
+  const header = <Header title="Sankalp" hindi="संकल्प" />;
   if (!access.full && !mine) return <Screen header={header}><Locked what="Take a sankalp" /></Screen>;
 
   const starts = startChoices(kind, now);
@@ -40,7 +40,7 @@ export default function SankalpDetail() {
     // A paath already offered today counts when the vow begins today.
     const already = from === today && data.completedDays.includes(today) ? 1 : 0;
     update({ sankalp: takeSankalp(kind, each, from, already) });
-    toast('Sankalp taken. Jai Hanuman');
+    toast('Sankalp taken. जय हनुमान');
   };
   const takeThis = () => { setAsking(null); take(perDay, starts[start].day); router.dismissTo('/home'); };
   const leave = () => { setAsking(null); update({ sankalp: null }); router.dismissTo('/home'); };
@@ -58,7 +58,8 @@ export default function SankalpDetail() {
 
   return (
     <Screen header={header} footer={footer}>
-      <T kind="h1" center style={{ marginTop: 20 }}>{kind.name}</T>
+      <T kind="hindi" center style={{ marginTop: 20 }}>{kind.hindi}</T>
+      <T kind="h1" center>{kind.name}</T>
       <T kind="lead" center color={colors.muted} style={{ marginTop: 6 }}>{kind.about}</T>
       <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginTop: 18 }}>
         {[[kind.days, 'paath days'], [mine?.sankalp.perDay ?? perDay, 'a day'], [grace, grace === 1 ? 'grace day' : 'grace days']].map(([n, label]) => (
@@ -68,7 +69,7 @@ export default function SankalpDetail() {
 
       {mine && at ? (
         <>
-          <SectionHeader title="Your path" />
+          <SectionHeader title="Your path" hindi="साधना" />
           <Card style={{ gap: 12 }}>
             <T kind="strong">{standingLabel(at, mine.sankalp.perDay)}</T>
             {at.status === 'resting' && <T color={colors.muted}>{at.canContinue
@@ -81,18 +82,18 @@ export default function SankalpDetail() {
         </>
       ) : (
         <>
-          <SectionHeader title="Paaths each day" />
+          <SectionHeader title="Paaths each day" hindi="प्रतिदिन" />
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {PER_DAY.map((n) => <Chip key={n} label={String(n)} name={`${plural(n, 'paath')} a day`} selected={n === perDay} onPress={() => setPerDay(n)} />)}
           </View>
-          <SectionHeader title="When to begin" />
+          <SectionHeader title="When to begin" hindi="आरंभ" />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {starts.map((s, i) => <Chip key={s.day} label={s.label} selected={i === start} onPress={() => setStart(i)} />)}
           </View>
         </>
       )}
 
-      <SectionHeader title="Gentle rules" />
+      <SectionHeader title="Gentle rules" hindi="नियम" />
       <View style={{ gap: 8 }}>
         {[
           'Any paath counts: with art, text only or following along.',

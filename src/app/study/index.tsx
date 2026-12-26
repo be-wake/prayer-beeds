@@ -31,7 +31,7 @@ const VerseRow = memo(function VerseRow({ verse, done }: { verse: Verse; done: b
 export default function Study() {
   const { data, access } = useApp();
   return (
-    <Screen scroll={!access.full} header={<Header title="Study" detail={`${data.understood.length} of ${VERSES.length} understood`} />}>
+    <Screen scroll={!access.full} header={<Header title="Study" hindi="अर्थ सहित" detail={`${data.understood.length} of ${VERSES.length} understood`} />}>
       {access.full ? (
         <FlatList data={VERSES} keyExtractor={(v) => v.id} extraData={data.understood} contentContainerStyle={{ padding: 20, gap: 10 }}
           ListHeaderComponent={<View style={{ paddingBottom: 6 }}><ProgressBar tone="learn" label="Verses understood" value={data.understood.length / VERSES.length} /></View>}
