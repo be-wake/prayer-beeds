@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { SCALES, scaleLabel } from '../content/tanpura';
 import type { Tanpura } from '../state/use-tanpura';
-import { useApp } from '../state/app-state';
+import { useTheme } from '../theme/theme';
 import { radius } from '../theme/tokens';
 import { T } from './text';
 import { Chip, IconButton, Press, Row, Sheet, Toggle } from './ui';
 
 /** Header pair: the drone's on/off button and its current scale, which opens the settings. */
 export function TanpuraControls({ tanpura }: { tanpura: Tanpura }) {
-  const { colors } = useApp();
+  const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   return (
     <>

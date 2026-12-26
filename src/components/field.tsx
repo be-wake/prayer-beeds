@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
-import { useApp } from '../state/app-state';
 import { font } from '../theme/fonts';
+import { useTheme } from '../theme/theme';
 import { radius } from '../theme/tokens';
 import { Icon, type IconName } from './icon';
 import { T } from './text';
 
 export function Field({ label, error, icon, hideLabel, style, ...props }: TextInputProps & { label: string; error?: string; icon?: IconName; hideLabel?: boolean }) {
-  const { colors } = useApp();
+  const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 4 }}>

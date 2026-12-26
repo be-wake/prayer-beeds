@@ -4,16 +4,18 @@ import { DayPicker, TimePicker } from '../components/pickers';
 import { Header, Screen } from '../components/screen';
 import { T } from '../components/text';
 import { useToast } from '../components/toast';
-import { Button, Card, Chip, Row, SectionHeader, Sheet, Toggle } from '../components/ui';
+import { Button, Card, Chip, ListCard, Row, SectionHeader, Sheet, Toggle } from '../components/ui';
 import { addDays, clockLabel, dayKey } from '../lib/dates';
 import { requestNotifications } from '../lib/notifications';
 import { pendingOverride, type Reminder } from '../lib/reminders';
 import { useApp } from '../state/app-state';
+import { useTheme } from '../theme/theme';
 
 const TONES = [{ id: 'bell', label: 'Temple bell' }, { id: 'default', label: 'Phone default' }, { id: 'silent', label: 'Silent' }] as const;
 
 export default function Reminders() {
-  const { data, colors, now, update } = useApp();
+  const { data, now, update } = useApp();
+  const { colors } = useTheme();
   const toast = useToast();
   const { reminder } = data;
   const [sheet, setSheet] = useState(false);
@@ -35,9 +37,9 @@ export default function Reminders() {
   return (
     <Screen header={<Header title="Reminders" hindi="स्मरण" />}>
       <View style={{ height: 18 }} />
-      <Card style={{ paddingVertical: 4 }}>
+      <ListCard>
         <Row first icon="bell" title="Daily reminder" detail="Your daily paath is waiting" trailing={<Toggle label="Daily reminder" on={reminder.on} onChange={toggle} />} />
-      </Card>
+      </ListCard>
       {refused && (
         <View style={{ gap: 8, marginTop: 12 }}>
           <T color={colors.muted}>Notifications are turned off for this app in your phone’s settings.</T>
@@ -48,18 +50,18 @@ export default function Reminders() {
       <SectionHeader title="Every week" hindi="नित्य" />
       <Card style={{ gap: 14 }}>
         <TimePicker {...reminder} onChange={set} />
-        <DayPicker />
+        <DayPicker days={reminder.days} onChange={(days) => set({ days })} />
       </Card>
 
       <SectionHeader title="Just for tomorrow" hindi="कल के लिए" />
-      <Card style={{ paddingVertical: 4 }}>
+      <ListCard>
         <Row first icon="clock"
           title={override ? `${overrideDay} at ${clockLabel(override.hour, override.minute)}` : 'Usual time'}
           detail="Your regular time stays as it is"
           trailing={override
             ? <Button kind="secondary" size="small" label="Undo" onPress={() => set({ override: null })} />
             : <Button kind="secondary" size="small" label="Change" onPress={() => { setDraft({ hour: reminder.hour, minute: reminder.minute }); setSheet(true); }} />} />
-      </Card>
+      </ListCard>
 
       <SectionHeader title="Sound" hindi="ध्वनि" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

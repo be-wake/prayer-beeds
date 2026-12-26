@@ -8,6 +8,7 @@ import { Button, Card, Tag } from '../../components/ui';
 import { paintedLines } from '../../content/art';
 import { QUIZ_LENGTH, type QuizMode } from '../../lib/quiz';
 import { useApp } from '../../state/app-state';
+import { useTheme } from '../../theme/theme';
 
 const MODES: { id: QuizMode; title: string; hindi: string; detail: string; icon: IconName }[] = [
   { id: 'blank', title: 'Fill in the blank', hindi: 'रिक्त स्थान', detail: 'One word is missing. Which one fits?', icon: 'message' },
@@ -16,7 +17,8 @@ const MODES: { id: QuizMode; title: string; hindi: string; detail: string; icon:
 ];
 
 export default function QuizHub() {
-  const { data, access, colors } = useApp();
+  const { data, access } = useApp();
+  const { colors } = useTheme();
   const router = useRouter();
   const painted = paintedLines().length;
   return (

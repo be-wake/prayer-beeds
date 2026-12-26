@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { View, type ImageSourcePropType } from 'react-native';
-import { useApp } from '../state/app-state';
+import { useTheme } from '../theme/theme';
 import { radius, shadow } from '../theme/tokens';
 import { Arch } from './art-frame';
 import { Icon } from './icon';
@@ -15,7 +15,7 @@ export function PaathCard({ hindi, eyebrow, title, detail, tone, source, drift, 
   hindi: string; eyebrow: string; title: string; detail: string; tone: 'read' | 'listen';
   source?: ImageSourcePropType; drift?: boolean; window?: ReactNode; gradient: readonly [string, string, string]; onPress: () => void;
 }) {
-  const { colors } = useApp();
+  const { colors } = useTheme();
   const accent = tone === 'read' ? colors.actionText : colors.tealText;
   return (
     <Press onPress={onPress} aria-label={`${title}. ${detail}`} style={[{ width: PAATH_CARD_WIDTH, height: 336, padding: 10, borderRadius: radius.card, backgroundColor: colors.card, justifyContent: 'space-between' }, shadow.card]}>

@@ -2,8 +2,10 @@ import { useEffect } from 'react';
 import { Text, type TextProps, type TextStyle } from 'react-native';
 import { transliterate } from '../lib/transliterate';
 import { scriptInfo, type ScriptId } from '../content/scripts';
+import { showsRoman } from '../state/app-data';
 import { useApp } from '../state/app-state';
 import { font, requestScriptFont, scriptFont } from '../theme/fonts';
+import { useTheme } from '../theme/theme';
 
 const kinds = {
   display: { fontFamily: font.heading, fontSize: 40, lineHeight: 46, letterSpacing: -0.8 },
@@ -26,7 +28,7 @@ export type TProps = TextProps & { kind?: keyof typeof kinds; color?: string; ce
 const spoken = (lang?: string): object => (lang ? { lang, accessibilityLanguage: lang } : {});
 
 export function T({ kind = 'body', color, center, lang = kind === 'hindi' ? 'hi' : undefined, style, ...props }: TProps) {
-  const { colors } = useApp();
+  const { colors } = useTheme();
   const fallback = kind === 'hindi' ? colors.actionText : kind === 'small' ? colors.muted : colors.ink;
   const heading = kind === 'display' || kind === 'h1' || kind === 'h2' || kind === 'section' || kind === 'title';
   return (
@@ -47,7 +49,8 @@ const verseSize = (script: ScriptId) =>
 export function VerseText({ children, script, color, scale = 1, center, style }: {
   children: string; script?: ScriptId; color?: string; scale?: number; center?: boolean; style?: TextStyle;
 }) {
-  const { data, colors } = useApp();
+  const { data } = useApp();
+  const { colors } = useTheme();
   const id = script ?? data.script;
   const [size, leading] = verseSize(id);
   useEffect(() => requestScriptFont(id), [id]);
@@ -66,4 +69,10 @@ export function VerseText({ children, script, color, scale = 1, center, style }:
       {transliterate(children, id)}
     </Text>
   );
+}
+
+/** The same line again in Roman, for readers who asked for that help. Shows nothing otherwise. */
+export function RomanAid({ children, color, scale, center }: { children: string; color: string; scale?: number; center?: boolean }) {
+  const { data } = useApp();
+  return showsRoman(data) && <VerseText script="roman" color={color} scale={scale} center={center}>{children}</VerseText>;
 }

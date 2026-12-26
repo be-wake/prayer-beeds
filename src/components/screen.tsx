@@ -4,8 +4,8 @@ import { Animated, ScrollView, Text, View, type ScrollViewProps, type StyleProp,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SCRIPTS } from '../content/scripts';
 import { transliterate } from '../lib/transliterate';
-import { useApp } from '../state/app-state';
 import { scriptFont } from '../theme/fonts';
+import { useTheme } from '../theme/theme';
 import { motion, space } from '../theme/tokens';
 import { T } from './text';
 import { IconButton } from './ui';
@@ -15,7 +15,7 @@ const RAM = SCRIPTS.filter((s) => s.id !== 'marathi' && s.id !== 'assamese').map
 
 /** The 28 px strip pinned to the top of every screen but the splash. */
 function RamStrip() {
-  const { colors } = useApp();
+  const { colors } = useTheme();
   return (
     <View role="img" aria-label="Ram, written in eleven scripts" style={{ height: 28, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', gap: 16, paddingLeft: 10, backgroundColor: colors.deep, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
       {[...RAM, ...RAM].map(({ id, text }, i) => (
@@ -26,7 +26,7 @@ function RamStrip() {
 }
 
 export function Header({ title, hindi, detail, right, onBack }: { title: string; hindi?: string; detail?: string; right?: ReactNode; onBack?: () => void }) {
-  const { colors } = useApp();
+  const { colors } = useTheme();
   const router = useRouter();
   const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/home')));
   return (
@@ -47,7 +47,7 @@ export function Header({ title, hindi, detail, right, onBack }: { title: string;
 export function Screen({ children, header, footer, scroll = true, wide, contentStyle, scrollProps }: PropsWithChildren<{
   header?: ReactNode; footer?: ReactNode; scroll?: boolean; wide?: boolean; contentStyle?: StyleProp<ViewStyle>; scrollProps?: ScrollViewProps;
 }>) {
-  const { colors, reducedMotion } = useApp();
+  const { colors, reducedMotion } = useTheme();
   const insets = useSafeAreaInsets();
   const enter = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
   useEffect(() => {

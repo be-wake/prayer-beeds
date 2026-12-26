@@ -1,18 +1,9 @@
 import { View } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
-import { useApp } from '../state/app-state';
+import type { AvatarId } from '../content/avatars';
+import { useTheme } from '../theme/theme';
 import { art } from '../theme/tokens';
 import { Flower, Lotus } from './flowers';
-
-export const AVATARS = [
-  { id: 'lotus', name: 'Sacred lotus' },
-  { id: 'feather', name: 'Peacock feather' },
-  { id: 'mandala', name: 'Mandala' },
-  { id: 'diya', name: 'Diya' },
-  { id: 'bow', name: 'Ram’s bow' },
-  { id: 'marigold', name: 'Marigold' },
-] as const;
-export type AvatarId = (typeof AVATARS)[number]['id'];
 
 function Motif({ id, size }: { id: AvatarId; size: number }) {
   if (id === 'lotus') return <Lotus size={size} />;
@@ -54,7 +45,7 @@ function Motif({ id, size }: { id: AvatarId; size: number }) {
 }
 
 export function Avatar({ id, size = 64 }: { id: AvatarId; size?: number }) {
-  const { colors } = useApp();
+  const { colors } = useTheme();
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.gold, alignItems: 'center', justifyContent: 'center' }}>
       <Motif id={id} size={size * 0.6} />

@@ -15,3 +15,11 @@ export const fromKey = (key: string) => {
 
 export const clockLabel = (hour: number, minute: number) =>
   `${hour % 12 || 12}:${pad(minute)} ${hour < 12 ? 'AM' : 'PM'}`;
+
+export type Time = { hour: number; minute: number };
+/** Changes the hour on a 12-hour clock without crossing between AM and PM. */
+export const stepHour = ({ hour, minute }: Time, step: 1 | -1): Time =>
+  ({ hour: ((hour % 12) + step + 12) % 12 + (hour < 12 ? 0 : 12), minute });
+/** Five minutes at a time, leaving the hour alone. */
+export const stepMinute = ({ hour, minute }: Time, step: 1 | -1): Time => ({ hour, minute: (minute + step * 5 + 60) % 60 });
+export const setHalf = ({ hour, minute }: Time, half: 'AM' | 'PM'): Time => ({ hour: (hour % 12) + (half === 'AM' ? 0 : 12), minute });

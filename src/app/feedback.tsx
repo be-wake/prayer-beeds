@@ -7,10 +7,10 @@ import { T } from '../components/text';
 import { useToast } from '../components/toast';
 import { Button } from '../components/ui';
 import { config } from '../config';
-import { useApp } from '../state/app-state';
+import { useTheme } from '../theme/theme';
 
 export default function Feedback() {
-  const { colors } = useApp();
+  const { colors } = useTheme();
   const toast = useToast();
   const [text, setText] = useState('');
   const send = async () => {

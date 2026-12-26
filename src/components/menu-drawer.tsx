@@ -4,6 +4,7 @@ import { Animated, Linking, Modal, Pressable, ScrollView, Share, View, useWindow
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { config } from '../config';
 import { useApp } from '../state/app-state';
+import { useTheme } from '../theme/theme';
 import { MAX_WIDTH } from '../theme/tokens';
 import { Avatar } from './avatar';
 import { T } from './text';
@@ -11,7 +12,8 @@ import { useToast } from './toast';
 import { IconButton, Press, Row } from './ui';
 
 export function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { data, colors, reducedMotion } = useApp();
+  const { data } = useApp();
+  const { colors, reducedMotion } = useTheme();
   const router = useRouter();
   const toast = useToast();
   const insets = useSafeAreaInsets();

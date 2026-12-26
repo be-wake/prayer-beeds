@@ -5,12 +5,13 @@ import { Icon } from '../components/icon';
 import { Header, Screen } from '../components/screen';
 import { T } from '../components/text';
 import { useToast } from '../components/toast';
-import { Button, Card, Press } from '../components/ui';
+import { Button, Card, Choice } from '../components/ui';
 import { config } from '../config';
 import { TRIAL_DAYS } from '../lib/access';
+import { plural } from '../lib/labels';
 import { useApp } from '../state/app-state';
 import { useResetTo } from '../state/use-reset-to';
-import { radius } from '../theme/tokens';
+import { useTheme } from '../theme/theme';
 
 const INCLUDED = ['Word-by-word meanings in the reader', 'Study every verse with its story', 'Recall games to learn it by heart'];
 const PLANS = [
@@ -20,7 +21,8 @@ const PLANS = [
 ] as const;
 
 export default function Trial() {
-  const { access, colors, update } = useApp();
+  const { access, update } = useApp();
+  const { colors } = useTheme();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const router = useRouter();
   const resetTo = useResetTo();
@@ -45,7 +47,7 @@ export default function Trial() {
       <T kind="h1" style={{ marginTop: 20 }}>Understand every word</T>
       <T kind="lead" color={colors.muted} style={{ marginTop: 6, marginBottom: 18 }}>
         {access.trialUsed
-          ? access.trialDaysLeft > 0 ? `${access.trialDaysLeft} ${access.trialDaysLeft === 1 ? 'day' : 'days'} left in your trial.` : 'Your trial has ended. Reading the full Chalisa stays free.'
+          ? access.trialDaysLeft > 0 ? `${plural(access.trialDaysLeft, 'day')} left in your trial.` : 'Your trial has ended. Reading the full Chalisa stays free.'
           : `Everything is open for ${TRIAL_DAYS} days. Reading the full Chalisa is always free.`}
       </T>
       <Card style={{ gap: 12 }}>
@@ -54,16 +56,13 @@ export default function Trial() {
         ))}
       </Card>
       <View role="radiogroup" aria-label="Plan" style={{ gap: 10, marginTop: 18 }}>
-        {PLANS.map(({ id, name }) => {
-          const selected = id === plan;
-          return (
-            <Press key={id} role="radio" aria-checked={selected} aria-label={name} onPress={() => setPlan(id)}
-              style={{ minHeight: 60, paddingHorizontal: 16, borderRadius: radius.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, backgroundColor: selected ? colors.actionTint : colors.card, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.actionText : colors.gold }}>
-              <T kind="strong">{name}</T>
-              <T kind="small">{config.prices[id] ?? 'Price to be set'}</T>
-            </Press>
-          );
-        })}
+        {PLANS.map(({ id, name }) => (
+          <Choice key={id} label={name} selected={id === plan} onPress={() => setPlan(id)}
+            style={{ minHeight: 60, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <T kind="strong">{name}</T>
+            <T kind="small">{config.prices[id] ?? 'Price to be set'}</T>
+          </Choice>
+        ))}
       </View>
       {!access.trialUsed && <T kind="small" center style={{ marginTop: 14 }}>No payment is taken now, and nothing renews by itself.</T>}
     </Screen>
