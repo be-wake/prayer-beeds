@@ -11,9 +11,10 @@ import { Press } from './ui';
 export const PAATH_CARD_WIDTH = 276;
 
 /** One of the matched "Today's paath" cards: arch window, Hindi eyebrow, title, round action. */
-export function PaathCard({ hindi, eyebrow, title, detail, tone, source, drift, window, gradient, onPress }: {
+export function PaathCard({ hindi, eyebrow, title, detail, tone, badge, source, drift, window, gradient, onPress }: {
   hindi: string; eyebrow: string; title: string; detail: string; tone: 'read' | 'listen';
-  source?: ImageSourcePropType; drift?: boolean; window?: ReactNode; gradient: readonly [string, string, string]; onPress: () => void;
+  /** A few words on the art, such as which paath this will be. */
+  badge?: string; source?: ImageSourcePropType; drift?: boolean; window?: ReactNode; gradient: readonly [string, string, string]; onPress: () => void;
 }) {
   const { colors } = useTheme();
   const accent = tone === 'read' ? colors.actionText : colors.tealText;
@@ -23,6 +24,11 @@ export function PaathCard({ hindi, eyebrow, title, detail, tone, source, drift, 
         <LinearGradient colors={gradient} style={{ position: 'absolute', inset: 0 }} />
         <View>{window}</View>
       </Arch>
+      {badge && (
+        <View style={{ position: 'absolute', top: 18, right: 18, paddingHorizontal: 10, borderRadius: radius.chip, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.gold }}>
+          <T kind="hindi" style={{ fontSize: 14, lineHeight: 26 }}>{badge}</T>
+        </View>
+      )}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 }}>
         <T kind="hindi" color={accent} style={{ fontSize: 14, lineHeight: 20 }}>{hindi}</T>
         <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: '#C9A660' }} />

@@ -1,17 +1,17 @@
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { memo, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { FlatList, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { memo, useEffect, useRef, useState } from 'react';
+import { FlatList, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { ArtFrame } from '../components/art-frame';
+import { ChalisaScroll } from '../components/chalisa-scroll';
 import { FlowerProgress } from '../components/flowers';
 import { DRAWER_PEEK, MeaningDrawer } from '../components/meaning';
 import { Header, Screen } from '../components/screen';
 import { TanpuraControls } from '../components/tanpura-controls';
 import { T } from '../components/text';
 import { Button, IconButton } from '../components/ui';
-import { VerseLines } from '../components/verse-lines';
 import { artForLine } from '../content/art';
-import { LINES, VERSES, verseName, type Line } from '../content/chalisa';
+import { linePlace, LINES, VERSES, verseName, type Line } from '../content/chalisa';
 import { dayKey } from '../lib/dates';
 import { lineToResume } from '../state/app-data';
 import { useApp } from '../state/app-state';
@@ -26,7 +26,7 @@ const Page = memo(function Page({ line, index, size }: { line: Line; index: numb
   const verse = VERSES[line.verseIndex];
   return (
     <View style={[{ width: size, marginRight: GAP }, Platform.OS === 'web' && ({ scrollSnapAlign: 'center' } as object)]}>
-      <ArtFrame source={artForLine(index)} label={`${verseName(verse)}, line ${line.lineIndex + 1}`} size={size} verse={verse.lines[line.lineIndex].split(' ').slice(0, 2).join(' ')} />
+      <ArtFrame source={artForLine(index)} label={`${verseName(verse)}, line ${line.lineIndex + 1}`} size={size} verse={line.text.split(' ').slice(0, 2).join(' ')} />
     </View>
   );
 });
@@ -43,17 +43,10 @@ export default function Reader() {
   const step = size + GAP;
 
   const [start] = useState(() => (fresh ? 0 : lineToResume(data, new Date())));
-  const { index, go, listKey, listProps } = useLinePager<Line>({ count: LINES.length, step, start, animated: !reducedMotion });
-  const lines = useRef<ComponentRef<typeof ScrollView>>(null);
+  const { index, go, jump, listKey, listProps } = useLinePager<Line>({ count: LINES.length, step, start, animated: !reducedMotion });
   const { verseIndex, lineIndex } = LINES[index];
   const verse = VERSES[verseIndex];
   const last = index === LINES.length - 1;
-
-  // Four-line dohas can be taller than the space: keep the current half in view.
-  useEffect(() => {
-    if (lineIndex >= 2) lines.current?.scrollToEnd({ animated: !reducedMotion });
-    else lines.current?.scrollTo({ y: 0, animated: !reducedMotion });
-  }, [verseIndex, lineIndex, reducedMotion]);
 
   // A light tick on each page turn, and remember the place for today.
   const seen = useRef(index);
@@ -66,7 +59,7 @@ export default function Reader() {
   }, [index, update]);
 
   return (
-    <Screen scroll={false} header={<Header title={verseName(verse)} detail={`Line ${lineIndex + 1} of ${verse.lines.length}`} right={<TanpuraControls tanpura={tanpura} />} />}>
+    <Screen scroll={false} header={<Header title={verseName(verse)} detail={linePlace(verse, lineIndex)} right={<TanpuraControls tanpura={tanpura} />} />}>
       <View style={{ paddingHorizontal: 12, paddingVertical: 12 }}><FlowerProgress reached={verseIndex + 1} /></View>
       <FlatList
         key={listKey} {...listProps} data={LINES} horizontal showsHorizontalScrollIndicator={false}
@@ -85,9 +78,7 @@ export default function Reader() {
           ? <Button size="medium" label="Offer your prayer" onPress={() => router.replace('/prayer')} />
           : <IconButton icon="forward" kind="go" label="Next line" onPress={() => go(index + 1)} />}
       </View>
-      <ScrollView ref={lines} style={{ flex: 1, marginBottom: DRAWER_PEEK }} contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 8, gap: 10 }}>
-        <VerseLines verse={verse} current={lineIndex} onSelect={(i) => go(index - lineIndex + i)} />
-      </ScrollView>
+      <ChalisaScroll index={index} animated={!reducedMotion} bottom={DRAWER_PEEK} onMove={jump} />
       <View style={styles.drawerLayer}>
         <MeaningDrawer verse={verse} height={Math.round(window.height * 0.66)} />
       </View>

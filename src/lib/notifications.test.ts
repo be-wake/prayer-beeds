@@ -2,7 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { scheduleReminders } from './notifications';
 import type { Reminder } from './reminders';
 
-const reminder: Reminder = { on: true, hour: 4, minute: 30, days: [true, false, true, false, false, false, false], tone: 'bell', override: null };
+const reminder: Reminder = { on: true, hour: 4, minute: 30, second: null, days: [true, false, true, false, false, false, false], tone: 'bell', override: null };
 const scheduled = () => jest.mocked(Notifications.scheduleNotificationAsync).mock.calls.map(([request]) => request);
 beforeEach(() => jest.clearAllMocks());
 

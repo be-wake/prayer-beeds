@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Text, type TextProps, type TextStyle } from 'react-native';
 import { transliterate } from '../lib/transliterate';
 import { scriptInfo, type ScriptId } from '../content/scripts';
@@ -54,6 +54,7 @@ export function VerseText({ children, script, color, scale = 1, center, style }:
   const id = script ?? data.script;
   const [size, leading] = verseSize(id);
   useEffect(() => requestScriptFont(id), [id]);
+  const text = useMemo(() => transliterate(children, id), [children, id]);
   return (
     <Text
       {...spoken(scriptInfo(id).lang)}
@@ -66,7 +67,7 @@ export function VerseText({ children, script, color, scale = 1, center, style }:
         style,
       ]}
     >
-      {transliterate(children, id)}
+      {text}
     </Text>
   );
 }

@@ -1,6 +1,6 @@
 import { LINES } from '../content/chalisa.ts';
 
-/** Seconds per line: 92 lines come to a little over nine minutes. */
+/** Seconds per line: 94 lines come to a little over nine minutes. */
 export const PACE = 6;
 export const FOLLOW_SECONDS = LINES.length * PACE;
 

@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { View } from 'react-native';
-import { DayPicker, TimePicker } from '../../components/pickers';
+import { RhythmPicker } from '../../components/pickers';
 import { Header, Screen } from '../../components/screen';
 import { T } from '../../components/text';
 import { useToast } from '../../components/toast';
-import { Button, Card } from '../../components/ui';
+import { Button } from '../../components/ui';
 import { requestNotifications } from '../../lib/notifications';
 import { useApp } from '../../state/app-state';
 import { useFinishSetup } from '../../state/use-finish-setup';
@@ -30,10 +29,8 @@ export default function RemindSetup() {
     <Screen wide header={<Header title="Reminder" hindi="स्मरण" detail="Step 2 of 2" />}
       footer={<><Button label="Remind me" loading={busy} disabled={!reminder.days.some(Boolean)} onPress={turnOn} /><Button kind="text" label="Not now" onPress={next} /></>}>
       <T kind="h1" style={{ marginTop: 20 }}>When will you read?</T>
-      <T kind="lead" color={colors.muted} style={{ marginTop: 6, marginBottom: 18 }}>A gentle reminder at the same time each day helps the paath settle in.</T>
-      <Card><TimePicker {...reminder} onChange={(time) => update({ reminder: { ...reminder, ...time } })} /></Card>
-      <View style={{ height: 16 }} />
-      <DayPicker days={reminder.days} onChange={(days) => update({ reminder: { ...reminder, days } })} />
+      <T kind="lead" color={colors.muted} style={{ marginTop: 6, marginBottom: 18 }}>A gentle reminder at the same time helps the paath settle in.</T>
+      <RhythmPicker reminder={reminder} onChange={(change) => update({ reminder: { ...reminder, ...change } })} />
     </Screen>
   );
 }

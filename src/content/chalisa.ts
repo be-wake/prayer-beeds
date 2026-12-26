@@ -10,6 +10,8 @@ export type Verse = {
   /** Position within its kind: Doha 1-3, Chaupai 1-40. */
   number: number;
   lines: string[];
+  /** The victory call spoken after the last doha. */
+  jaikara?: string[];
   meaning: string;
   words: WordMeaning[];
   /** Story or allusion behind the verse. */
@@ -99,17 +101,24 @@ function build(kind: VerseKind, number: number, [lines, meaning, words, note]: R
 export const VERSES: Verse[] = [
   ...OPENING.map((row, i) => build('doha', i + 1, row)),
   ...CHAUPAIS.map((row, i) => build('chaupai', i + 1, row)),
-  build('doha', 3, CLOSING),
+  { ...build('doha', 3, CLOSING), jaikara: ['सियावर रामचंद्र की जय।', 'पवनसुत हनुमान की जय॥'] },
 ];
+
+/** The verse as it is recited, jaikara included. */
+export const recitedLines = ({ lines, jaikara = [] }: Verse) => [...lines, ...jaikara];
 
 export type Line = { verseIndex: number; lineIndex: number; text: string };
 
 /** Every painted line in reading order; the reader moves through these. */
 export const LINES: Line[] = VERSES.flatMap((verse, verseIndex) =>
-  verse.lines.map((text, lineIndex) => ({ verseIndex, lineIndex, text })),
+  recitedLines(verse).map((text, lineIndex) => ({ verseIndex, lineIndex, text })),
 );
 
 export const verseName = (verse: Verse) =>
   `${verse.kind === 'doha' ? 'Doha' : 'Chaupai'} ${verse.number}`;
+
+/** Where a line sits in its verse: 'Line 2 of 4', or 'Jaikara'. */
+export const linePlace = (verse: Verse, lineIndex: number) =>
+  lineIndex < verse.lines.length ? `Line ${lineIndex + 1} of ${verse.lines.length}` : 'Jaikara';
 
 export const verseById = (id: string) => VERSES.find((v) => v.id === id);

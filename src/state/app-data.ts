@@ -32,7 +32,7 @@ export type AppData = {
 
 export const INITIAL: AppData = {
   onboarded: false, name: '', avatar: 'lotus', script: 'devanagari', showRoman: true,
-  reminder: { on: false, hour: 6, minute: 0, days: Array(7).fill(true), tone: 'bell', override: null },
+  reminder: { on: false, hour: 6, minute: 0, second: null, days: Array(7).fill(true), tone: 'bell', override: null },
   trialStart: null, trialSeen: null, subscribed: false, completedDays: [], paathCount: 0, resume: null, understood: [],
   quizBest: {}, scale: 'cs', theme: 'system',
 };

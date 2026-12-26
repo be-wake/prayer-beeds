@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { sceneArt } from '../../content/art';
 import { LINES, VERSES, verseName } from '../../content/chalisa';
 import { dayKey } from '../../lib/dates';
+import { devanagariNumber } from '../../lib/labels';
 import { lineToResume } from '../../state/app-data';
 import { useApp } from '../../state/app-state';
 import { art } from '../../theme/tokens';
@@ -20,7 +21,7 @@ export function TodaysPaath() {
   return (
     <>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={290} decelerationRate="fast" style={{ marginHorizontal: -20, marginBottom: -20 }} contentContainerStyle={{ gap: 14, paddingHorizontal: 20, paddingBottom: 26 }}>
-        <PaathCard tone="read" hindi="दर्शन पाठ" eyebrow={sceneArt.home ? 'With art' : 'Line by line'} gradient={['#C9A23A', '#B5601F', '#8E2A10']} source={sceneArt.home} drift window={<Lotus size={118} />}
+        <PaathCard tone="read" hindi="दर्शन पाठ" eyebrow={sceneArt.home ? 'With art' : 'Line by line'} gradient={['#C9A23A', '#B5601F', '#8E2A10']} badge={`पाठ ${devanagariNumber(data.paathCount + 1)}`} source={sceneArt.home} drift window={<Lotus size={118} />}
           title={resume ? 'Continue your Paath' : doneToday ? 'Read once more' : 'Begin your Paath'}
           detail={resume ? `From ${verseName(VERSES[LINES[resume].verseIndex])}` : doneToday ? 'Today’s paath is done' : 'Your daily paath is waiting'}
           onPress={() => router.push('/reader')} />

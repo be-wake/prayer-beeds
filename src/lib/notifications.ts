@@ -30,6 +30,16 @@ async function ensureChannel(tone: Tone) {
   });
 }
 
+const content = (tone: Tone) => ({ title: 'जय श्री राम', body: 'Your daily paath is waiting.', sound: SOUND[tone] });
+
+/** Shows the reminder now, exactly as it will arrive. False when notifications are not allowed. */
+export async function previewReminder(tone: Tone): Promise<boolean> {
+  if (!(await requestNotifications())) return false;
+  if (Platform.OS === 'android') await ensureChannel(tone);
+  await Notifications.scheduleNotificationAsync({ content: content(tone), trigger: Platform.OS === 'android' ? { channelId: `paath-${tone}` } : null });
+  return true;
+}
+
 let queue: Promise<unknown> = Promise.resolve();
 /** Replaces everything pending. Runs one at a time so quick edits cannot leave duplicates. */
 export function scheduleReminders(reminder: Reminder): Promise<void> {
@@ -44,12 +54,9 @@ export function scheduleReminders(reminder: Reminder): Promise<void> {
     const triggers: Notifications.SchedulableNotificationTriggerInput[] = plan.kind === 'dates'
       ? plan.dates.map((date) => ({ type: Type.DATE, date, channelId }))
       // Expo counts Sunday as 1.
-      : plan.weekdays.map((day) => ({ type: Type.WEEKLY, weekday: day + 1, hour: plan.hour, minute: plan.minute, channelId }));
+      : plan.weekdays.flatMap((day) => plan.times.map((time) => ({ type: Type.WEEKLY, weekday: day + 1, ...time, channelId })));
     for (const trigger of triggers) {
-      await Notifications.scheduleNotificationAsync({
-        content: { title: 'जय श्री राम', body: 'Your daily paath is waiting.', sound: SOUND[reminder.tone] },
-        trigger,
-      });
+      await Notifications.scheduleNotificationAsync({ content: content(reminder.tone), trigger });
     }
   };
   const next = queue.then(run, run);

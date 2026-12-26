@@ -9,10 +9,9 @@ import { T } from '../components/text';
 import { hasLanguageChoice, scriptInfo } from '../content/scripts';
 import { config } from '../config';
 import { scaleLabel } from '../content/tanpura';
-import { clockLabel } from '../lib/dates';
 import { plural } from '../lib/labels';
 import { remindersSupported } from '../lib/notifications';
-import { daysLabel } from '../lib/reminders';
+import { daysLabel, timesLabel } from '../lib/reminders';
 import { showsRoman } from '../state/app-data';
 import { useApp } from '../state/app-state';
 import { useResetTo } from '../state/use-reset-to';
@@ -36,7 +35,7 @@ export default function Settings() {
         <>
           <SectionHeader title="Reminders" hindi="स्मरण" />
           <ListCard>
-            <Row first title="Reminders and sound" detail={reminder.on ? `${daysLabel(reminder.days)}, ${clockLabel(reminder.hour, reminder.minute)}` : 'Off'} onPress={() => router.push('/reminders')} />
+            <Row first title="Reminders and sound" detail={reminder.on ? `${daysLabel(reminder.days)}, ${timesLabel(reminder)}` : 'Off'} onPress={() => router.push('/reminders')} />
           </ListCard>
         </>
       )}
