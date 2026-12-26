@@ -6,7 +6,7 @@ import { useTheme } from '../theme/theme';
 
 const device = Platform.OS === 'web' ? 'in this browser' : 'on this phone';
 const PARTS: { title: string; body: string }[] = [
-  { title: 'What the app keeps', body: `Your name if you give one, your symbol, script, reminder and settings, the days you completed a paath, any sankalp you take, and your progress in study and games. All of it is kept ${device}.` },
+  { title: 'What the app keeps', body: `Your name if you give one, your symbol, script, reminder and settings, the days you completed a paath, and your progress in study and games. All of it is kept ${device}.` },
   { title: 'What the app sends', body: 'Nothing. There is no account, no advertising and no tracking, and we do not receive or share your information.' },
   { title: 'Backups', body: 'If your phone backs up its apps, for example to iCloud or Google, this information may be part of your own backup.' },
   { title: 'Your prayer', body: 'The microphone picture on the prayer screen is only a gesture. The app never listens or records, and does not ask to use the microphone.' },

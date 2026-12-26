@@ -3,39 +3,26 @@ import { View } from 'react-native';
 import { Avatar } from '../components/avatar';
 import { Field } from '../components/field';
 import { Header, Screen } from '../components/screen';
-import { MonthCalendar } from '../components/month-calendar';
+import { StreakWeek } from '../components/streak-week';
 import { T } from '../components/text';
 import { useToast } from '../components/toast';
-import { Button, Card, Choice, ProgressBar, SectionHeader } from '../components/ui';
+import { Button, Choice, SectionHeader } from '../components/ui';
 import { AVATARS } from '../content/avatars';
-import { VERSES } from '../content/chalisa';
-import { bestStreak, currentStreak } from '../lib/streak';
+import { plural } from '../lib/labels';
 import { useApp } from '../state/app-state';
-import { useTheme } from '../theme/theme';
 
 export default function Profile() {
-  const { data, now, update } = useApp();
-  const { colors } = useTheme();
+  const { data, update } = useApp();
   const toast = useToast();
   const [name, setName] = useState(data.name);
-  const stats = [[data.paathCount, 'Paaths completed'], [currentStreak(data.completedDays, now), 'Current streak'], [bestStreak(data.completedDays), 'Longest streak']] as const;
   return (
     <Screen header={<Header title="Profile" hindi="परिचय" />}>
       <View style={{ alignItems: 'center', gap: 6, marginVertical: 20 }}>
         <Avatar id={data.avatar} size={108} />
         <T kind="h2" center>{data.name || 'Your profile'}</T>
+        <T kind="small">{`${plural(data.paathCount, 'paath')} offered`}</T>
       </View>
-      <Card style={{ gap: 14 }}>
-        <View style={{ flexDirection: 'row' }}>
-          {stats.map(([n, label]) => <View key={label} style={{ flex: 1, alignItems: 'center' }}><T kind="h2" color={colors.actionText}>{n}</T><T kind="small" center>{label}</T></View>)}
-        </View>
-        <View style={{ gap: 6 }}>
-          <T kind="small">{`Verses understood, ${data.understood.length} of ${VERSES.length}`}</T>
-          <ProgressBar tone="learn" label="Verses understood" value={data.understood.length / VERSES.length} />
-        </View>
-      </Card>
-      <SectionHeader title="Days of paath" hindi="साधना" />
-      <MonthCalendar completed={data.completedDays} now={now} />
+      <StreakWeek />
       <SectionHeader title="Your symbol" hindi="प्रतीक" />
       <View role="radiogroup" aria-label="Avatar" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {AVATARS.map((a) => (
