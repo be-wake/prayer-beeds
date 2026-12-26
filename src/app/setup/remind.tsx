@@ -26,7 +26,7 @@ export default function RemindSetup() {
     next();
   };
   return (
-    <Screen wide header={<Header title="Reminder" hindi="स्मरण" detail="Step 2 of 2" />}
+    <Screen wide header={<Header title="Reminder" detail="Step 2 of 2" />}
       footer={<><Button label="Remind me" loading={busy} disabled={!reminder.days.some(Boolean)} onPress={turnOn} /><Button kind="text" label="Not now" onPress={next} /></>}>
       <T kind="h1" style={{ marginTop: 20 }}>When will you read?</T>
       <T kind="lead" color={colors.muted} style={{ marginTop: 6, marginBottom: 18 }}>A gentle reminder at the same time helps the paath settle in.</T>

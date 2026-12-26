@@ -39,7 +39,7 @@ export default function Reminders() {
     setRefused(!shown);
   };
   return (
-    <Screen header={<Header title="Reminders" hindi="स्मरण" />}>
+    <Screen header={<Header title="Reminders" />}>
       <View style={{ height: 18 }} />
       <ListCard>
         <Row first icon="bell" title="Daily reminder" detail="Your daily paath is waiting" trailing={<Toggle label="Daily reminder" on={reminder.on} onChange={toggle} />} />
@@ -51,10 +51,10 @@ export default function Reminders() {
         </View>
       )}
 
-      <SectionHeader title="Every week" hindi="नित्य" />
+      <SectionHeader title="Every week" />
       <RhythmPicker reminder={reminder} onChange={set} />
 
-      <SectionHeader title="Just for tomorrow" hindi="कल के लिए" />
+      <SectionHeader title="Just for tomorrow" />
       <ListCard>
         <Row first icon="clock"
           title={override?.skip ? `No reminder ${overrideDay.toLowerCase()}` : override ? `${overrideDay} at ${clockLabel(override.hour, override.minute)}` : 'Usual time'}
@@ -64,7 +64,7 @@ export default function Reminders() {
             : <Button kind="secondary" size="small" label="Change" onPress={() => { setDraft({ hour: reminder.hour, minute: reminder.minute }); setSheet(true); }} />} />
       </ListCard>
 
-      <SectionHeader title="Sound" hindi="ध्वनि" />
+      <SectionHeader title="Sound" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {TONES.map((t) => <Chip key={t.id} label={t.label} selected={reminder.tone === t.id} onPress={() => set({ tone: t.id })} />)}
       </View>

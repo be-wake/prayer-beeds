@@ -6,8 +6,10 @@ import { T } from '../text';
 import { Press } from './press';
 
 type ButtonKind = 'primary' | 'learning' | 'secondary' | 'text';
-export function Button({ label, kind = 'primary', size = 'large', disabled, loading, onPress, style }: {
+export function Button({ label, kind = 'primary', size = 'large', disabled, loading, expanded, onPress, style }: {
   label: string; kind?: ButtonKind; size?: 'large' | 'medium' | 'small'; disabled?: boolean; loading?: boolean;
+  /** For a button that opens and closes something: whether it is open. */
+  expanded?: boolean;
   onPress: () => void; style?: StyleProp<ViewStyle>;
 }) {
   const { colors } = useTheme();
@@ -23,6 +25,7 @@ export function Button({ label, kind = 'primary', size = 'large', disabled, load
     <Press
       disabled={disabled || loading}
       aria-disabled={disabled || loading}
+      aria-expanded={expanded}
       aria-label={label}
       onPress={onPress}
       onPressIn={() => setPressed(true)}

@@ -27,7 +27,7 @@ export default function Welcome() {
     router.push('/setup/script');
   };
   return (
-    <Screen wide header={<Header title="Welcome" hindi="स्वागत" />} footer={<><Button label="Continue" onPress={submit} /><Button kind="text" label="Continue without a profile" onPress={() => router.push('/setup/script')} /></>}>
+    <Screen wide header={<Header title="Welcome" />} footer={<><Button label="Continue" onPress={submit} /><Button kind="text" label="Continue without a profile" onPress={() => router.push('/setup/script')} /></>}>
       <T kind="h1" style={{ marginTop: 24 }}>Create your profile</T>
       <T kind="lead" color={colors.muted} style={{ marginTop: 6, marginBottom: 22 }}>So your daily paath has a name to greet.</T>
       <View style={{ gap: 14 }}>

@@ -19,14 +19,14 @@ export default function Certificate() {
   const { kind, now: at } = held;
   const grace = at.marks.filter((m) => m === 'grace').length;
   const share = async () => {
-    try { await Share.share({ message: `I completed my ${kind.name} of the Hanuman Chalisa. जय हनुमान` }); } catch { toast('Sharing is not available here', 'note'); }
+    try { await Share.share({ message: `I completed my ${kind.name} of the Hanuman Chalisa. Jai Hanuman` }); } catch { toast('Sharing is not available here', 'note'); }
   };
   return (
-    <Screen header={<Header title="Certificate" hindi="प्रमाण" />} footer={<Button label="Share" onPress={share} />}>
+    <Screen header={<Header title="Certificate" />} footer={<Button label="Share" onPress={share} />}>
       <View style={{ marginTop: 28 }}>
         <Card style={{ alignItems: 'center', gap: 8, paddingVertical: 34 }}>
           <Lotus size={96} />
-          <T kind="hindi" style={{ fontSize: 26, lineHeight: 40 }}>संकल्प पूर्ण</T>
+          <T kind="section" color={colors.actionText}>Sankalp complete</T>
           {data.name ? <T kind="h2" center>{data.name}</T> : null}
           <T center color={colors.muted}>completed the</T>
           <T kind="h2" center color={colors.actionText}>{kind.name}</T>

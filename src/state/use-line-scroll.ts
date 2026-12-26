@@ -40,10 +40,12 @@ export function useLineScroll({ index, onRest, animated }: { index: number; onRe
   useEffect(() => () => { clearTimeout(rest.current); clearTimeout(align.current); }, []);
 
   // Positions arrive after the first draw, and again when the script or window changes.
-  const placed = () => {
+  const placed = useCallback(() => {
     clearTimeout(align.current);
     align.current = setTimeout(() => show(latest.current.index, false), 0);
-  };
+  }, [show]);
+  const onVerseLayout = useCallback((verse: number, e: LayoutChangeEvent) => { verseTop[verse] = e.nativeEvent.layout.y; placed(); }, [placed, verseTop]);
+  const onLineLayout = useCallback((verse: number, line: number, e: LayoutChangeEvent) => { lineTop[FIRST[verse] + line] = e.nativeEvent.layout.y; placed(); }, [placed, lineTop]);
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { y } = e.nativeEvent.contentOffset;
@@ -60,7 +62,6 @@ export function useLineScroll({ index, onRest, animated }: { index: number; onRe
 
   return {
     scrollProps: { ref: scroll, onScroll, scrollEventThrottle: 16 },
-    onVerseLayout: (verse: number, e: LayoutChangeEvent) => { verseTop[verse] = e.nativeEvent.layout.y; placed(); },
-    onLineLayout: (verse: number, line: number, e: LayoutChangeEvent) => { lineTop[FIRST[verse] + line] = e.nativeEvent.layout.y; placed(); },
+    onVerseLayout, onLineLayout,
   };
 }

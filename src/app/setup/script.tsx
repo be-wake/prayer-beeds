@@ -19,7 +19,7 @@ export default function ScriptSetup() {
       <T kind="h1" style={{ marginTop: 20 }}>How would you like to read?</T>
       <T kind="lead" color={colors.muted} style={{ marginTop: 6, marginBottom: 18 }}>Choose a script and see Chaupai 1 in it. You can change this any time in Settings.</T>
       <ScriptPicker script={data.script} showRoman={data.showRoman} onChange={update} />
-      {hasLanguageChoice && <><SectionHeader title="Explanations" hindi="अर्थ की भाषा" /><LanguageList /></>}
+      {hasLanguageChoice && <><SectionHeader title="Explanations" /><LanguageList /></>}
     </Screen>
   );
 }

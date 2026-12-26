@@ -24,8 +24,8 @@ export default function Settings() {
   const close = () => setSheet(null);
   const { reminder } = data;
   return (
-    <Screen header={<Header title="Settings" hindi="व्यवस्था" />}>
-      <SectionHeader title="Reading" hindi="पाठ" />
+    <Screen header={<Header title="Settings" />}>
+      <SectionHeader title="Reading" />
       <ListCard>
         <Row first title="Script" detail={`${scriptInfo(data.script).name}${showsRoman(data) ? ' + Roman' : ''}`} onPress={() => setSheet('script')} />
         {hasLanguageChoice && <Row title="Explanations" detail="English" onPress={() => setSheet('language')} />}
@@ -33,19 +33,19 @@ export default function Settings() {
       </ListCard>
       {remindersSupported && (
         <>
-          <SectionHeader title="Reminders" hindi="स्मरण" />
+          <SectionHeader title="Reminders" />
           <ListCard>
             <Row first title="Reminders and sound" detail={reminder.on ? `${daysLabel(reminder.days)}, ${timesLabel(reminder)}` : 'Off'} onPress={() => router.push('/reminders')} />
           </ListCard>
         </>
       )}
-      <SectionHeader title="Appearance" hindi="रूप" />
+      <SectionHeader title="Appearance" />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {(['system', 'light', 'dark'] as const).map((t) => (
           <Chip key={t} label={{ system: 'Match phone', light: 'Light', dark: 'Dark' }[t]} selected={data.theme === t} onPress={() => update({ theme: t })} />
         ))}
       </View>
-      <SectionHeader title="Account" hindi="खाता" />
+      <SectionHeader title="Account" />
       <ListCard>
         <Row first title="Profile" detail={data.name || 'Add your name'} onPress={() => router.push('/profile')} />
         {config.payments && <Row title="Plan" detail={data.subscribed ? 'Active' : access.trialDaysLeft ? `Trial, ${plural(access.trialDaysLeft, 'day')} left` : 'Free reading'} onPress={() => router.push('/trial')} />}
@@ -54,9 +54,9 @@ export default function Settings() {
         <Row title="Erase everything" detail="Streak, profile and settings on this phone" onPress={() => setSheet('erase')} />
       </ListCard>
 
-      <Sheet open={sheet === 'script'} onClose={close} title="Script" hindi="लिपि"><ScriptPicker script={data.script} showRoman={data.showRoman} onChange={update} /></Sheet>
-      <Sheet open={sheet === 'language'} onClose={close} title="Explanations" hindi="अर्थ की भाषा"><LanguageList /></Sheet>
-      <Sheet open={sheet === 'scale'} onClose={close} title="Tanpura scale" hindi="स्वर"><ScaleGrid value={data.scale} onChange={(scale) => update({ scale })} /></Sheet>
+      <Sheet open={sheet === 'script'} onClose={close} title="Script"><ScriptPicker script={data.script} showRoman={data.showRoman} onChange={update} /></Sheet>
+      <Sheet open={sheet === 'language'} onClose={close} title="Explanations"><LanguageList /></Sheet>
+      <Sheet open={sheet === 'scale'} onClose={close} title="Tanpura scale"><ScaleGrid value={data.scale} onChange={(scale) => update({ scale })} /></Sheet>
       <Sheet open={sheet === 'erase'} onClose={close} title="Erase everything?">
         <T>This removes your streak, profile and settings from this phone. It cannot be undone.{access.trialUsed ? ' Your free trial does not start again.' : ''}</T>
         <Button label="Erase and start again" onPress={() => { close(); reset(); resetTo('/'); }} />

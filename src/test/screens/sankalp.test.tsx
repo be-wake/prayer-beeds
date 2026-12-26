@@ -11,12 +11,13 @@ const vow = (change: object) => ({ kind: 'days-11', perDay: 1, start: ago(0), pa
 
 test('taking a sankalp from Home, and the first paath counts towards it', async () => {
   await openApp('/home');
+  await press('Take a sankalp');
   await press('11-day sankalp');
   await press('3 paaths a day');
   await press('Take this sankalp');
   expect(screen).toHavePathname('/home');
   expect((await savedData()).sankalp).toEqual(vow({ perDay: 3 }));
-  expect(screen.getByText('0 of 3 paaths today')).toBeTruthy();
+  expect(screen.getByText('0 of 11 days. 0 of 3 paaths today')).toBeTruthy();
   await openApp('/prayer', { sankalp: vow({ perDay: 3 }) });
   await press('Mark this paath complete');
   expect(screen.getByText('1 of 3 paaths today')).toBeTruthy();
@@ -32,7 +33,7 @@ test('the last day completes the sankalp and opens the certificate', async () =>
   await openApp('/prayer', { name: 'Asha', sankalp: vow({ start: ago(10), paaths: days(10, 1) }) });
   await press('Mark this paath complete');
   await press('See your certificate');
-  expect(screen.getByText('संकल्प पूर्ण')).toBeTruthy();
+  expect(screen.getByText('Sankalp complete')).toBeTruthy();
   expect(screen.getByText('Asha')).toBeTruthy();
 });
 

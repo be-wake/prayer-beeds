@@ -13,7 +13,7 @@ export function IconButton({ icon, label, kind = 'plain', onPress, disabled, siz
   return (
     <Press aria-label={label} aria-disabled={disabled} disabled={disabled} onPress={onPress} hitSlop={size < 44 ? 6 : 0}
       style={{ width: size, height: size, borderRadius: radius.full, backgroundColor: fill, borderWidth: kind === 'outline' ? 1 : 0, borderColor: colors.gold, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.42 : 1 }}>
-      <Icon name={icon} size={20} color={ink} />
+      <Icon name={icon} size={Math.round(size * 0.46)} color={ink} />
     </Press>
   );
 }

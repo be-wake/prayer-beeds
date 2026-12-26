@@ -10,10 +10,10 @@ import { QUIZ_LENGTH, type QuizMode } from '../../lib/quiz';
 import { useApp } from '../../state/app-state';
 import { useTheme } from '../../theme/theme';
 
-const MODES: { id: QuizMode; title: string; hindi: string; detail: string; icon: IconName }[] = [
-  { id: 'blank', title: 'Fill in the blank', hindi: 'रिक्त स्थान', detail: 'One word is missing. Which one fits?', icon: 'message' },
-  { id: 'next', title: 'What comes next', hindi: 'अगली पंक्ति', detail: 'Read a line, then choose the one after it.', icon: 'forward' },
-  { id: 'picture', title: 'Match the painting', hindi: 'चित्र पहचान', detail: 'See a painting and find its line.', icon: 'heart' },
+const MODES: { id: QuizMode; title: string; detail: string; icon: IconName }[] = [
+  { id: 'blank', title: 'Fill in the blank', detail: 'One word is missing. Which one fits?', icon: 'message' },
+  { id: 'next', title: 'What comes next', detail: 'Read a line, then choose the one after it.', icon: 'forward' },
+  { id: 'picture', title: 'Match the painting', detail: 'See a painting and find its line.', icon: 'heart' },
 ];
 
 export default function QuizHub() {
@@ -22,7 +22,7 @@ export default function QuizHub() {
   const router = useRouter();
   const painted = paintedLines().length;
   return (
-    <Screen header={<Header title="Learn by heart" hindi="कंठस्थ" />}>
+    <Screen header={<Header title="Learn by heart" />}>
       {!access.full ? <Locked what="Recall games" /> : (
         <View style={{ gap: 14, marginTop: 18 }}>
           {MODES.filter((m) => m.id !== 'picture' || painted >= QUIZ_LENGTH).map((m) => {
@@ -33,7 +33,7 @@ export default function QuizHub() {
                   <Icon name={m.icon} color={colors.tealText} />
                   {best !== undefined && <Tag label={`Best ${best} of ${QUIZ_LENGTH}`} />}
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8 }}><T kind="section">{m.title}</T><T kind="hindi">{m.hindi}</T></View>
+                <T kind="section">{m.title}</T>
                 <T color={colors.muted}>{m.detail}</T>
                 <Button kind="learning" size="medium" label="Begin" onPress={() => router.push(`/quiz/${m.id}`)} />
               </Card>
