@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Avatar } from '../components/avatar';
 import { PaathCount } from '../components/home/paath-count';
+import { SankalpSection } from '../components/home/sankalp-section';
 import { Tile } from '../components/home/tile';
 import { TodaysPaath } from '../components/home/todays-paath';
 import { TrialBanner } from '../components/home/trial-banner';
@@ -55,6 +56,9 @@ export default function Home() {
 
         <SectionHeader title="Your paaths" hindi="पाठ गणना" />
         <PaathCount count={data.paathCount} />
+
+        <SectionHeader title="Sankalp" hindi="संकल्प" />
+        <SankalpSection />
 
         {access.trialUsed && !data.subscribed && <TrialBanner daysLeft={access.trialDaysLeft} />}
 

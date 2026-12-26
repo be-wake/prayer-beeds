@@ -65,6 +65,16 @@ export function Lotus({ size = 30 }: { size?: number }) {
   );
 }
 
+/** A grace day: a tulsi leaf holds the place. */
+export function TulsiLeaf({ size = 30 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M12 3C17 7 18 13 12 20C6 13 7 7 12 3Z" fill={art.tulsi} />
+      <Path d="M12 6V22" stroke="#8FD3C8" strokeWidth={1.2} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
 export function Bud({ size = 30, today = false }: { size?: number; today?: boolean }) {
   const { colors } = useTheme();
   return (
