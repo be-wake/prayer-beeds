@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { LINES } from '../content/chalisa';
-import { EXPLANATION_LANGUAGES, SCRIPTS } from '../content/scripts';
+import { READY_LANGUAGES, SCRIPTS } from '../content/scripts';
 import { clockLabel } from '../lib/dates';
 import { useApp } from '../state/app-state';
 import { radius } from '../theme/tokens';
@@ -44,8 +44,8 @@ export function ScriptPicker() {
 export function LanguageList() {
   return (
     <Card style={{ paddingVertical: 4 }}>
-      {EXPLANATION_LANGUAGES.map((l, i) => (
-        <Row key={l.id} first={i === 0} disabled={!l.ready} title={l.name} detail={l.native === l.name ? undefined : l.native} trailing={<Tag tone={l.ready ? 'learn' : 'action'} label={l.ready ? 'Selected' : 'Coming soon'} />} />
+      {READY_LANGUAGES.map((l, i) => (
+        <Row key={l.id} first={i === 0} title={l.name} detail={l.native === l.name ? undefined : l.native} trailing={l.id === 'en' ? <Tag label="Selected" /> : undefined} />
       ))}
     </Card>
   );

@@ -7,7 +7,7 @@ import { useToast } from '../components/toast';
 import { Button, Card, Chip, Row, SectionHeader, Sheet, Toggle } from '../components/ui';
 import { addDays, clockLabel, dayKey } from '../lib/dates';
 import { requestNotifications } from '../lib/notifications';
-import type { Reminder } from '../lib/reminders';
+import { pendingOverride, type Reminder } from '../lib/reminders';
 import { useApp } from '../state/app-state';
 
 const TONES = [{ id: 'bell', label: 'Temple bell' }, { id: 'default', label: 'Phone default' }, { id: 'silent', label: 'Silent' }] as const;
@@ -22,7 +22,7 @@ export default function Reminders() {
   const set = (change: Partial<Reminder>) => update((d) => ({ reminder: { ...d.reminder, ...change } }));
 
   const tomorrow = dayKey(addDays(now, 1));
-  const override = reminder.override && reminder.override.date >= dayKey(now) ? reminder.override : null;
+  const override = pendingOverride(reminder, new Date());
   const overrideDay = override?.date === tomorrow ? 'Tomorrow' : 'Today';
 
   const toggle = async (on: boolean) => {
@@ -56,7 +56,7 @@ export default function Reminders() {
         <Row first icon="clock"
           title={override ? `${overrideDay} at ${clockLabel(override.hour, override.minute)}` : 'Usual time'}
           detail="Your regular time stays as it is"
-          trailing={override && override.date !== tomorrow ? undefined : override
+          trailing={override
             ? <Button kind="secondary" size="small" label="Undo" onPress={() => set({ override: null })} />
             : <Button kind="secondary" size="small" label="Change" onPress={() => { setDraft({ hour: reminder.hour, minute: reminder.minute }); setSheet(true); }} />} />
       </Card>

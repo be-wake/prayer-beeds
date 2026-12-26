@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { memo, useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, Platform, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { ArtFrame } from '../components/art-frame';
 import { FlowerProgress } from '../components/flowers';
@@ -50,7 +50,22 @@ export default function Reader() {
     if (to < 0 || to >= LINES.length) return;
     list.current?.scrollToOffset({ offset: to * step, animated: !reducedMotion });
   };
+  // Turning an iPad or resizing a window changes the page width, and the old scroll position
+  // would then be read as a different line. The list starts afresh at the same line instead,
+  // and its scroll events are ignored until it has settled there.
+  const startAt = useMemo(() => index, [step]); // eslint-disable-line react-hooks/exhaustive-deps
+  const settling = useRef(false);
+  const lastStep = useRef(step);
+  useLayoutEffect(() => {
+    if (lastStep.current === step) return;
+    lastStep.current = step;
+    settling.current = true;
+    const done = setTimeout(() => { settling.current = false; }, 400);
+    return () => clearTimeout(done);
+  }, [step]);
+
   const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (settling.current) return;
     const at = Math.round(e.nativeEvent.contentOffset.x / step);
     setIndex(Math.min(LINES.length - 1, Math.max(0, at)));
   }, [step]);
@@ -75,11 +90,11 @@ export default function Reader() {
     <Screen scroll={false} header={<Header title={verseName(verse)} detail={`Line ${lineIndex + 1} of ${verse.lines.length}`} right={<TanpuraControls tanpura={tanpura} />} />}>
       <View style={{ paddingHorizontal: 12, paddingVertical: 12 }}><FlowerProgress reached={verseIndex + 1} /></View>
       <FlatList
-        ref={list} data={LINES} horizontal showsHorizontalScrollIndicator={false}
+        key={step} ref={list} data={LINES} horizontal showsHorizontalScrollIndicator={false}
         keyExtractor={(_, i) => String(i)}
         renderItem={({ item, index: i }) => <Page line={item} index={i} size={size} />}
         getItemLayout={(_, i) => ({ length: step, offset: step * i, index: i })}
-        initialScrollIndex={start} initialNumToRender={3} windowSize={5}
+        initialScrollIndex={startAt} initialNumToRender={3} windowSize={5}
         snapToInterval={step} decelerationRate="fast" disableIntervalMomentum
         onScroll={onScroll} scrollEventThrottle={16}
         style={[{ flexGrow: 0 }, Platform.OS === 'web' && ({ scrollSnapType: 'x mandatory' } as object)]}

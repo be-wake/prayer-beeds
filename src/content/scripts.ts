@@ -30,3 +30,6 @@ export const EXPLANATION_LANGUAGES = [
   { id: 'bn', name: 'Bengali', native: 'বাংলা', ready: false },
   { id: 'ta', name: 'Tamil', native: 'தமிழ்', ready: false },
 ] as const;
+/** Unfinished languages stay out of sight. */
+export const READY_LANGUAGES = EXPLANATION_LANGUAGES.filter((l) => l.ready);
+export const hasLanguageChoice = READY_LANGUAGES.length > 1;

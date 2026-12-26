@@ -23,18 +23,17 @@ export default function QuizHub() {
     <Screen header={<Header title="Learn by heart" hindi="कंठस्थ" />}>
       {!access.full ? <Locked what="Recall games" /> : (
         <View style={{ gap: 14, marginTop: 18 }}>
-          {MODES.map((m) => {
-            const ready = m.id !== 'picture' || painted >= QUIZ_LENGTH;
+          {MODES.filter((m) => m.id !== 'picture' || painted >= QUIZ_LENGTH).map((m) => {
             const best = data.quizBest[m.id];
             return (
               <Card key={m.id} style={{ gap: 8 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <Icon name={m.icon} color={colors.tealText} />
-                  {!ready ? <Tag tone="action" label="Opens with the paintings" /> : best !== undefined && <Tag label={`Best ${best} of ${QUIZ_LENGTH}`} />}
+                  {best !== undefined && <Tag label={`Best ${best} of ${QUIZ_LENGTH}`} />}
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8 }}><T kind="section">{m.title}</T><T kind="hindi">{m.hindi}</T></View>
                 <T color={colors.muted}>{m.detail}</T>
-                <Button kind="learning" size="medium" label="Begin" disabled={!ready} onPress={() => router.push(`/quiz/${m.id}`)} />
+                <Button kind="learning" size="medium" label="Begin" onPress={() => router.push(`/quiz/${m.id}`)} />
               </Card>
             );
           })}

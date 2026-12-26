@@ -1,3 +1,4 @@
+import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { Linking } from 'react-native';
 import { Field } from '../components/field';
@@ -13,10 +14,10 @@ export default function Feedback() {
   const toast = useToast();
   const [text, setText] = useState('');
   const send = async () => {
-    if (!config.supportEmail) return toast('Feedback opens at launch', 'note');
     const url = `mailto:${config.supportEmail}?subject=${encodeURIComponent('Hanuman Chalisa app')}&body=${encodeURIComponent(text)}`;
     await Linking.openURL(url).catch(() => toast('No email app was found', 'note'));
   };
+  if (!config.supportEmail) return <Redirect href="/settings" />;
   return (
     <Screen header={<Header title="Feedback" hindi="सुझाव" />} footer={<Button label="Send by email" disabled={!text.trim()} onPress={send} />}>
       <T kind="h2" style={{ marginTop: 20 }}>How is your paath going?</T>

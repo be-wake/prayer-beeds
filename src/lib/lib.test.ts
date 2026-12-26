@@ -5,7 +5,8 @@ import { LINES, VERSES } from '../content/chalisa.ts';
 import { SCRIPTS } from '../content/scripts.ts';
 import { accessFor } from './access.ts';
 import { buildQuiz } from './quiz.ts';
-import { daysLabel, upcomingReminders, type Reminder } from './reminders.ts';
+import { daysLabel, pendingOverride, reminderPlan, upcomingReminders, type Reminder } from './reminders.ts';
+import { loadSaved, withDefaults, type Storage } from './saved.ts';
 import { bestStreak, currentStreak, week } from './streak.ts';
 import { transliterate } from './transliterate.ts';
 
@@ -75,6 +76,50 @@ test('a one-time change moves only that day', () => {
   assert.deepEqual(times({ ...daily, on: false }), []);
   assert.equal(upcomingReminders({ ...daily, days: [false, false, true, false, false, false, false] }, now, 30).length, 30);
   assert.equal(daysLabel([false, false, true, false, false, false, true]), 'Tue and Sat');
+});
+
+test('reminders repeat weekly, except while a one-time change is ahead', () => {
+  const now = new Date(2026, 0, 1, 5);
+  assert.deepEqual(reminderPlan(daily, now), { kind: 'weekly', weekdays: [0, 1, 2, 3, 4, 5, 6], hour: 4, minute: 30 });
+  assert.deepEqual(reminderPlan({ ...daily, on: false }, now), { kind: 'weekly', weekdays: [], hour: 4, minute: 30 });
+  const changed = { ...daily, override: { date: '2026-01-02', hour: 7, minute: 0 } };
+  assert.equal(reminderPlan(changed, now).kind, 'dates');
+  assert.equal(reminderPlan(changed, new Date(2026, 0, 3, 5)).kind, 'weekly');
+  assert.ok(pendingOverride(changed, new Date(2026, 0, 2, 6)));
+  assert.equal(pendingOverride(changed, new Date(2026, 0, 2, 8)), null);
+});
+
+test('turning the clock back does not extend the trial', () => {
+  const start = new Date(2026, 0, 10, 10).toISOString();
+  const seen = new Date(2026, 0, 18, 10).toISOString();
+  assert.equal(accessFor(start, false, new Date(2026, 0, 11), seen).full, false);
+  assert.equal(accessFor(start, false, new Date(2026, 0, 1)).trialDaysLeft, 7, 'never more than seven');
+});
+
+const memory = (start: Record<string, string>) => {
+  const kept = { ...start };
+  const storage: Storage = { getItem: async (k) => kept[k] ?? null, setItem: async (k, v) => { kept[k] = v; } };
+  return { kept, storage };
+};
+test('saved data survives damage and failed reads', async () => {
+  const good = memory({ k: '{"name":"A"}' });
+  assert.deepEqual(await loadSaved(good.storage, 'k', 0), { data: { name: 'A' }, canSave: true });
+  good.kept.k = '{"name":"A';
+  assert.deepEqual((await loadSaved(good.storage, 'k', 0)).data, { name: 'A' }, 'falls back to the last good copy');
+  assert.equal(good.kept['k/damaged'], '{"name":"A');
+
+  assert.deepEqual(await loadSaved(memory({}).storage, 'k', 0), { data: null, canSave: true }, 'first launch');
+
+  let reads = 0;
+  const flaky: Storage = { ...memory({ k: '{"name":"B"}' }).storage };
+  const read = flaky.getItem;
+  flaky.getItem = async (k) => { if (reads++ === 0) throw new Error('busy'); return read(k); };
+  assert.deepEqual((await loadSaved(flaky, 'k', 0)).data, { name: 'B' }, 'tries again');
+  flaky.getItem = async () => { throw new Error('locked'); };
+  assert.deepEqual(await loadSaved(flaky, 'k', 0), { data: null, canSave: false }, 'never saves over data it could not read');
+
+  const defaults = { name: '', count: 0, days: [] as string[], start: null as string | null };
+  assert.deepEqual(withDefaults({ name: 5, count: 2, days: {}, start: 'x', old: 1 }, defaults), { name: '', count: 2, days: [], start: 'x' });
 });
 
 test('quizzes offer three different options with one right answer', () => {

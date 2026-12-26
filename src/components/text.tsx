@@ -1,8 +1,9 @@
+import { useEffect } from 'react';
 import { Text, type TextProps, type TextStyle } from 'react-native';
 import { transliterate } from '../lib/transliterate';
 import { scriptInfo, type ScriptId } from '../content/scripts';
 import { useApp } from '../state/app-state';
-import { font, scriptFont } from '../theme/fonts';
+import { font, requestScriptFont, scriptFont } from '../theme/fonts';
 
 const kinds = {
   display: { fontFamily: font.heading, fontSize: 40, lineHeight: 46, letterSpacing: -0.8 },
@@ -49,6 +50,7 @@ export function VerseText({ children, script, color, scale = 1, center, style }:
   const { data, colors } = useApp();
   const id = script ?? data.script;
   const [size, leading] = verseSize(id);
+  useEffect(() => requestScriptFont(id), [id]);
   return (
     <Text
       {...spoken(scriptInfo(id).lang)}

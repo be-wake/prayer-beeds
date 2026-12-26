@@ -1,4 +1,4 @@
-import { addDays, dayKey } from './dates.ts';
+import { addDays, dayKey, fromKey } from './dates.ts';
 
 export type Tone = 'bell' | 'default' | 'silent';
 export type Reminder = {
@@ -12,7 +12,7 @@ export type Reminder = {
   override: { date: string; hour: number; minute: number } | null;
 };
 
-/** iOS keeps at most 64 pending notifications; the list is topped up on every launch. */
+/** iOS keeps at most 64 pending notifications. */
 export const REMINDERS_AHEAD = 30;
 
 /** The next reminder moments, with any one-time change replacing that day's usual time. */
@@ -28,6 +28,31 @@ export function upcomingReminders(reminder: Reminder, now: Date, count = REMINDE
     if (at > now) out.push(at);
   }
   return out;
+}
+
+export type ReminderPlan =
+  | { kind: 'weekly'; weekdays: number[]; hour: number; minute: number }
+  | { kind: 'dates'; dates: Date[] };
+
+/**
+ * Weekly repeats go on for as long as the app is installed. They cannot skip a single day, so
+ * while a one-time change is ahead the reminders are listed by date instead; the next time the
+ * app is opened after that day, the weekly repeats return.
+ */
+export function reminderPlan(reminder: Reminder, now: Date): ReminderPlan {
+  if (reminder.on && reminder.override && reminder.override.date >= dayKey(now)) {
+    return { kind: 'dates', dates: upcomingReminders(reminder, now) };
+  }
+  const weekdays = reminder.on ? reminder.days.flatMap((on, day) => (on ? [day] : [])) : [];
+  return { kind: 'weekly', weekdays, hour: reminder.hour, minute: reminder.minute };
+}
+
+/** The one-time change, while it can still ring. */
+export function pendingOverride({ override }: Reminder, now: Date): Reminder['override'] {
+  if (!override) return null;
+  const at = fromKey(override.date);
+  at.setHours(override.hour, override.minute);
+  return at > now ? override : null;
 }
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

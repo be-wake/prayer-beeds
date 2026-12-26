@@ -11,13 +11,18 @@ import { NotoSerifOriya_400Regular } from '@expo-google-fonts/noto-serif-oriya/4
 import { NotoSerifTamil_400Regular } from '@expo-google-fonts/noto-serif-tamil/400Regular';
 import { NotoSerifTelugu_400Regular } from '@expo-google-fonts/noto-serif-telugu/400Regular';
 import { TiroDevanagariHindi_400Regular } from '@expo-google-fonts/tiro-devanagari-hindi/400Regular';
+import { isLoaded, loadAsync } from 'expo-font';
+import { Platform } from 'react-native';
 import type { ScriptId } from '../content/scripts';
 
-export const fontAssets = {
+/** The interface, and Devanagari. Needed before anything is shown. */
+const coreFonts = {
   Eczar: Eczar_600SemiBold,
   Mukta: Mukta_400Regular,
   MuktaBold: Mukta_600SemiBold,
   Tiro: TiroDevanagariHindi_400Regular,
+};
+const scriptFonts: Record<string, number | string> = {
   Nastaliq: NotoNastaliqUrdu_400Regular,
   SerifBengali: NotoSerifBengali_400Regular,
   SerifGujarati: NotoSerifGujarati_400Regular,
@@ -28,6 +33,18 @@ export const fontAssets = {
   SerifTamil: NotoSerifTamil_400Regular,
   SerifTelugu: NotoSerifTelugu_400Regular,
 };
+
+/** In the phone app every font is on the device. On the web each one is a download, so a script's font waits until it is used. */
+export const startupFonts = Platform.OS === 'web' ? coreFonts : { ...coreFonts, ...scriptFonts };
+
+const requested = new Set<string>();
+/** Fetches a script's font on the web. Text shows in a system font until it arrives. */
+export function requestScriptFont(id: ScriptId) {
+  const name = scriptFont[id];
+  if (Platform.OS !== 'web' || !(name in scriptFonts) || requested.has(name) || isLoaded(name)) return;
+  requested.add(name);
+  loadAsync({ [name]: scriptFonts[name] }).catch(() => requested.delete(name));
+}
 
 export const font = { heading: 'Eczar', body: 'Mukta', bold: 'MuktaBold', hindi: 'Tiro' };
 

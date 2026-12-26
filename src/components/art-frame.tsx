@@ -9,7 +9,7 @@ import { T, VerseText } from './text';
 export function ArtFrame({ source, label, size, caption, verse }: { source?: ImageSourcePropType; label: string; size: number; caption?: string; verse?: string }) {
   const { colors } = useApp();
   return (
-    <View role="img" aria-label={source ? label : `${label}. Painting to come`} style={{ width: size, height: size, borderRadius: radius.card, overflow: 'hidden', backgroundColor: colors.artCream, borderWidth: 1.5, borderColor: colors.gold, alignItems: 'center', justifyContent: 'center' }}>
+    <View role="img" aria-label={label} style={{ width: size, height: size, borderRadius: radius.card, overflow: 'hidden', backgroundColor: colors.artCream, borderWidth: 1.5, borderColor: colors.gold, alignItems: 'center', justifyContent: 'center' }}>
       {source ? <Image source={source} resizeMode="contain" style={{ width: '100%', height: '100%' }} /> : <Placeholder size={size} caption={caption} verse={verse} />}
     </View>
   );

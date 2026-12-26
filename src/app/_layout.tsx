@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '../components/toast';
 import { AppProvider, useApp } from '../state/app-state';
-import { fontAssets } from '../theme/fonts';
+import { startupFonts } from '../theme/fonts';
 import { MAX_WIDTH } from '../theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
@@ -30,7 +30,7 @@ function Navigator() {
 }
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts(fontAssets);
+  const [loaded, error] = useFonts(startupFonts);
   if (!loaded && !error) return null;
   return (
     <SafeAreaProvider>
