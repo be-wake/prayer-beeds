@@ -1,6 +1,8 @@
 import { LINES, VERSES } from '../content/chalisa.ts';
 
-export type QuizMode = 'picture' | 'blank' | 'next';
+const MODES = ['picture', 'blank', 'next'] as const;
+export type QuizMode = (typeof MODES)[number];
+export const isQuizMode = (value: unknown): value is QuizMode => MODES.includes(value as QuizMode);
 /** `line` and `options` are Devanagari; the screen renders them in the reader's script. */
 export type Question = { verseIndex: number; lineIndex: number; prompt: string; options: string[]; answer: string };
 export type Random = () => number;

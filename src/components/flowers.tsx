@@ -2,7 +2,7 @@ import { memo, useEffect, useRef } from 'react';
 import { Animated, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { VERSES } from '../content/chalisa';
-import { useApp } from '../state/app-state';
+import { useTheme } from '../theme/theme';
 import { art, motion } from '../theme/tokens';
 
 const PETALS = [[10, 4.6], [15.1, 8.3], [13.2, 14.4], [6.8, 14.4], [4.9, 8.3]];
@@ -19,7 +19,7 @@ export function Flower({ size, fill, stroke, open }: { size: number; fill: strin
 }
 
 function Bloom({ children }: { children: React.ReactNode }) {
-  const { reducedMotion } = useApp();
+  const { reducedMotion } = useTheme();
   const scale = useRef(new Animated.Value(reducedMotion ? 1 : 0.6)).current;
   useEffect(() => {
     Animated.timing(scale, { toValue: 1, duration: motion.bloom, useNativeDriver: true }).start();
@@ -29,7 +29,7 @@ function Bloom({ children }: { children: React.ReactNode }) {
 
 /** 43 flowers, one per verse: lotus pink for dohas, marigold for chaupais. */
 export const FlowerProgress = memo(function FlowerProgress({ reached }: { reached: number }) {
-  const { colors } = useApp();
+  const { colors } = useTheme();
   const narrow = useWindowDimensions().width < 380;
   const sizes = narrow ? [10, 7] : [11, 8];
   return (
@@ -66,7 +66,7 @@ export function Lotus({ size = 30 }: { size?: number }) {
 }
 
 export function Bud({ size = 30, today = false }: { size?: number; today?: boolean }) {
-  const { colors } = useApp();
+  const { colors } = useTheme();
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Path d="M12 22V16.5" stroke={art.stem} strokeWidth={1.4} strokeLinecap="round" />

@@ -1,41 +1,44 @@
 import { View } from 'react-native';
 import { LINES } from '../content/chalisa';
-import { READY_LANGUAGES, SCRIPTS } from '../content/scripts';
-import { clockLabel } from '../lib/dates';
-import { useApp } from '../state/app-state';
+import { READY_LANGUAGES, SCRIPTS, type ScriptId } from '../content/scripts';
+import { clockLabel, setHalf, stepHour, stepMinute, type Time } from '../lib/dates';
+import { showsRoman } from '../state/app-data';
+import { useTheme } from '../theme/theme';
 import { radius } from '../theme/tokens';
 import { Icon } from './icon';
 import { T, VerseText } from './text';
-import { Card, Chip, IconButton, Press, Row, Tag, Toggle } from './ui';
+import { Card, Chip, Choice, IconButton, ListCard, Press, Row, Tag, Toggle } from './ui';
 
-export function ScriptPicker() {
-  const { data, colors, update } = useApp();
+export function ScriptPicker({ script, showRoman, onChange }: {
+  script: ScriptId; showRoman: boolean; onChange: (change: { script: ScriptId } | { showRoman: boolean }) => void;
+}) {
+  const { colors } = useTheme();
   return (
     <View style={{ gap: 12 }}>
       <Card>
         <T kind="label" color={colors.tealText} style={{ marginBottom: 6 }}>Preview</T>
-        <VerseText color={colors.actionText}>{LINES[8].text}</VerseText>
-        {data.showRoman && data.script !== 'roman' && <VerseText script="roman" color={colors.muted}>{LINES[8].text}</VerseText>}
+        <VerseText script={script} color={colors.actionText}>{LINES[8].text}</VerseText>
+        {showsRoman({ script, showRoman }) && <VerseText script="roman" color={colors.muted}>{LINES[8].text}</VerseText>}
       </Card>
       <View role="radiogroup" aria-label="Reading script" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {SCRIPTS.map((s) => {
-          const selected = s.id === data.script;
+          const selected = s.id === script;
           return (
-            <Press key={s.id} role="radio" aria-checked={selected} aria-label={s.name} onPress={() => update({ script: s.id })}
-              style={{ flexGrow: 1, flexBasis: '47%', minHeight: 64, padding: 12, borderRadius: radius.card, backgroundColor: selected ? colors.actionTint : colors.card, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.actionText : colors.gold, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Choice key={s.id} label={s.name} selected={selected} onPress={() => onChange({ script: s.id })}
+              style={{ flexGrow: 1, flexBasis: '47%', minHeight: 64, padding: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <View style={{ flexShrink: 1 }}>
                 <T kind="strong">{s.name}</T>
                 <T kind="small" lang={s.lang}>{s.native}</T>
               </View>
               {selected && <Icon name="tick" size={18} color={colors.actionText} />}
-            </Press>
+            </Choice>
           );
         })}
       </View>
-      {data.script !== 'roman' && (
-        <Card style={{ paddingVertical: 4 }}>
-          <Row first title="Show Roman below" detail="Helps with pronunciation" trailing={<Toggle label="Show Roman below" on={data.showRoman} onChange={(showRoman) => update({ showRoman })} />} />
-        </Card>
+      {script !== 'roman' && (
+        <ListCard>
+          <Row first title="Show Roman below" detail="Helps with pronunciation" trailing={<Toggle label="Show Roman below" on={showRoman} onChange={(on) => onChange({ showRoman: on })} />} />
+        </ListCard>
       )}
     </View>
   );
@@ -43,11 +46,11 @@ export function ScriptPicker() {
 
 export function LanguageList() {
   return (
-    <Card style={{ paddingVertical: 4 }}>
+    <ListCard>
       {READY_LANGUAGES.map((l, i) => (
         <Row key={l.id} first={i === 0} title={l.name} detail={l.native === l.name ? undefined : l.native} trailing={l.id === 'en' ? <Tag label="Selected" /> : undefined} />
       ))}
-    </Card>
+    </ListCard>
   );
 }
 
@@ -61,33 +64,33 @@ function Stepper({ value, label, onChange }: { value: string; label: string; onC
   );
 }
 
-export function TimePicker({ hour, minute, onChange }: { hour: number; minute: number; onChange: (time: { hour: number; minute: number }) => void }) {
+export function TimePicker({ hour, minute, onChange }: Time & { onChange: (time: Time) => void }) {
+  const time = { hour, minute };
   const am = hour < 12;
   return (
     <View aria-label={`Time, ${clockLabel(hour, minute)}`} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-      <Stepper label="Hour" value={String(hour % 12 || 12)} onChange={(s) => onChange({ hour: ((hour % 12) + s + 12) % 12 + (am ? 0 : 12), minute })} />
+      <Stepper label="Hour" value={String(hour % 12 || 12)} onChange={(step) => onChange(stepHour(time, step))} />
       <T kind="display">:</T>
-      <Stepper label="Minute" value={String(minute).padStart(2, '0')} onChange={(s) => onChange({ hour, minute: (minute + s * 5 + 60) % 60 })} />
+      <Stepper label="Minute" value={String(minute).padStart(2, '0')} onChange={(step) => onChange(stepMinute(time, step))} />
       <View style={{ gap: 8, marginLeft: 12 }}>
-        <Chip label="AM" selected={am} onPress={() => onChange({ hour: hour % 12, minute })} />
-        <Chip label="PM" selected={!am} onPress={() => onChange({ hour: (hour % 12) + 12, minute })} />
+        <Chip label="AM" selected={am} onPress={() => onChange(setHalf(time, 'AM'))} />
+        <Chip label="PM" selected={!am} onPress={() => onChange(setHalf(time, 'PM'))} />
       </View>
     </View>
   );
 }
 
-export function DayPicker() {
-  const { data, colors, update } = useApp();
-  const { reminder } = data;
+export function DayPicker({ days, onChange }: { days: boolean[]; onChange: (days: boolean[]) => void }) {
+  const { colors } = useTheme();
   const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   return (
     <View style={{ flexDirection: 'row', gap: 6 }}>
       {[1, 2, 3, 4, 5, 6, 0].map((d) => (
         <View key={d} style={{ flex: 1 }}>
-          <Press role="checkbox" aria-checked={reminder.days[d]} aria-label={names[d]} hitSlop={3}
-            onPress={() => update({ reminder: { ...reminder, days: reminder.days.map((on, i) => (i === d ? !on : on)) } })}
-            style={{ height: 40, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', borderWidth: 1, backgroundColor: reminder.days[d] ? colors.action : colors.card, borderColor: reminder.days[d] ? colors.action : colors.gold }}>
-            <T kind="strong" color={reminder.days[d] ? '#FFFFFF' : undefined}>{names[d][0]}</T>
+          <Press role="checkbox" aria-checked={days[d]} aria-label={names[d]} hitSlop={3}
+            onPress={() => onChange(days.map((on, i) => (i === d ? !on : on)))}
+            style={{ height: 40, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', borderWidth: 1, backgroundColor: days[d] ? colors.action : colors.card, borderColor: days[d] ? colors.action : colors.gold }}>
+            <T kind="strong" color={days[d] ? '#FFFFFF' : undefined}>{names[d][0]}</T>
           </Press>
         </View>
       ))}

@@ -21,12 +21,18 @@ Press `i`, `a` or `w` for iOS, Android or web, or scan the QR code. The temple b
 
 ## Where things are
 
-- `src/app`: one file per screen (expo-router)
-- `src/components`: shared interface pieces
-- `src/theme/tokens.ts`: colours, spacing and motion from the Ek Yatra design system, light and dark
-- `src/content`: the verses, meanings, scripts, glossary, tanpura scales and art list
-- `src/lib`: logic without any interface, covered by `npm test`
-- `src/state`: saved data (kept on the device) and the tanpura player
+- `src/app`: one file per screen (expo-router). Screens arrange pieces; rules live in `src/lib` and `src/state`.
+- `src/components/ui`: buttons, cards, rows, chips, choices, sheets. They know the theme and nothing else about the app, so they can be used anywhere.
+- `src/components`: larger pieces, with those of one screen in their own folder (`home`, `quiz`)
+- `src/theme`: colours, spacing and motion from the Ek Yatra design system (`tokens.ts`), fonts, and `useTheme()`
+- `src/content`: the verses, meanings, scripts, glossary, avatars, tanpura scales and art list
+- `src/lib`: logic without any interface
+- `src/state/app-data.ts`: what the app remembers, and the rules for changing it
+- `src/state`: `useApp()`, which loads and saves that data, and hooks for the tanpura, Follow along and the reader
+
+## Tests
+
+A test sits next to the file it covers, as `name.test.ts`. Tests of whole screens are in `src/test/screens`, because every file in `src/app` becomes a screen. They open the real app with `openApp('/home', { name: 'Asha' })`, press what a reader would press, and check what was saved with `savedData()`. `src/test/setup.ts` stands in for the phone: storage, notifications, sound and haptics.
 
 The Devanagari text in `src/content/chalisa.ts` is the only source. Every other script is produced from it by `src/lib/transliterate.ts`.
 

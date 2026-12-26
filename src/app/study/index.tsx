@@ -9,10 +9,11 @@ import { T, VerseText } from '../../components/text';
 import { Press, ProgressBar } from '../../components/ui';
 import { VERSES, verseName, type Verse } from '../../content/chalisa';
 import { useApp } from '../../state/app-state';
+import { useTheme } from '../../theme/theme';
 import { art, radius } from '../../theme/tokens';
 
 const VerseRow = memo(function VerseRow({ verse, done }: { verse: Verse; done: boolean }) {
-  const { colors } = useApp();
+  const { colors } = useTheme();
   const router = useRouter();
   return (
     <Press aria-label={`${verseName(verse)}${done ? ', understood' : ''}`} onPress={() => router.push(`/study/${verse.id}`)}

@@ -2,7 +2,7 @@ import { Platform, View } from 'react-native';
 import { Header, Screen } from '../components/screen';
 import { T } from '../components/text';
 import { config } from '../config';
-import { useApp } from '../state/app-state';
+import { useTheme } from '../theme/theme';
 
 const device = Platform.OS === 'web' ? 'in this browser' : 'on this phone';
 const PARTS: { title: string; body: string }[] = [
@@ -15,7 +15,7 @@ const PARTS: { title: string; body: string }[] = [
 ];
 
 export default function Privacy() {
-  const { colors } = useApp();
+  const { colors } = useTheme();
   return (
     <Screen header={<Header title="Privacy" hindi="गोपनीयता" />}>
       <T kind="lead" color={colors.muted} style={{ marginTop: 20 }}>Your paath is between you and Hanuman.</T>

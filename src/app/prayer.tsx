@@ -8,10 +8,12 @@ import { T } from '../components/text';
 import { Button, Press } from '../components/ui';
 import { sceneArt } from '../content/art';
 import { useApp } from '../state/app-state';
+import { useTheme } from '../theme/theme';
 
 /** A place to pray aloud. The mic is a gesture only: nothing listens, records or asks for permission. */
 export default function Prayer() {
-  const { colors, reducedMotion, completePaath } = useApp();
+  const { completePaath } = useApp();
+  const { colors, reducedMotion } = useTheme();
   const router = useRouter();
   const { height } = useWindowDimensions();
   const [praying, setPraying] = useState(false);

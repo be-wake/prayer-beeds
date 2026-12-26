@@ -5,13 +5,15 @@ import { Header, Screen } from '../../components/screen';
 import { T, VerseText } from '../../components/text';
 import { Card, IconButton } from '../../components/ui';
 import { portraitArt } from '../../content/art';
-import { VERSES, verseName } from '../../content/chalisa';
+import { verseById, verseName } from '../../content/chalisa';
 import { CHARACTERS } from '../../content/glossary';
 import { useApp } from '../../state/app-state';
+import { useTheme } from '../../theme/theme';
 
 export default function CharacterProfile() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, colors } = useApp();
+  const { data } = useApp();
+  const { colors } = useTheme();
   const router = useRouter();
   const index = CHARACTERS.findIndex((c) => c.id === id);
   if (index < 0) return <Redirect href="/glossary" />;
@@ -31,7 +33,7 @@ export default function CharacterProfile() {
       <Card style={{ gap: 12 }}>
         <T kind="label" color={colors.tealText}>Called in the Chalisa</T>
         {c.calledAs.map((n, i) => {
-          const verse = VERSES.find((v) => v.id === n.verseId)!;
+          const verse = verseById(n.verseId)!;
           const line = verse.lines.find((l) => l.includes(n.word))!;
           return (
             <View key={i} style={{ gap: 2, paddingTop: i ? 12 : 0, borderTopWidth: i ? 1 : 0, borderTopColor: colors.divider }}>

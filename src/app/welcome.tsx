@@ -6,13 +6,15 @@ import { T } from '../components/text';
 import { Field } from '../components/field';
 import { Button } from '../components/ui';
 import { useApp } from '../state/app-state';
+import { useTheme } from '../theme/theme';
 
 /**
  * There is no account service, so the profile stays on this device. If accounts are added,
  * connect Apple and Google sign-in here.
  */
 export default function Welcome() {
-  const { data, colors, update } = useApp();
+  const { data, update } = useApp();
+  const { colors } = useTheme();
   const router = useRouter();
   const [name, setName] = useState(data.name);
   const [tried, setTried] = useState(false);

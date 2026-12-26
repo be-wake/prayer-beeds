@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Image, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
-import { useApp } from '../state/app-state';
+import { useTheme } from '../theme/theme';
 import { motion, radius } from '../theme/tokens';
 import { Lotus } from './flowers';
 import { T, VerseText } from './text';
 
 /** Square verse art: always whole, nothing laid over it. Shows a quiet lotus until the painting is added. */
 export function ArtFrame({ source, label, size, caption, verse }: { source?: ImageSourcePropType; label: string; size: number; caption?: string; verse?: string }) {
-  const { colors } = useApp();
+  const { colors } = useTheme();
   return (
     <View role="img" aria-label={label} style={{ width: size, height: size, borderRadius: radius.card, overflow: 'hidden', backgroundColor: colors.artCream, borderWidth: 1.5, borderColor: colors.gold, alignItems: 'center', justifyContent: 'center' }}>
       {source ? <Image source={source} resizeMode="contain" style={{ width: '100%', height: '100%' }} /> : <Placeholder size={size} caption={caption} verse={verse} />}
@@ -16,7 +16,7 @@ export function ArtFrame({ source, label, size, caption, verse }: { source?: Ima
 }
 
 function Placeholder({ size, caption, verse }: { size: number; caption?: string; verse?: string }) {
-  const { colors } = useApp();
+  const { colors } = useTheme();
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center', width: '88%', height: '88%', borderWidth: 1, borderColor: colors.divider, borderRadius: radius.chip, gap: 6 }}>
       <Lotus size={size * 0.34} />
@@ -30,7 +30,7 @@ function Placeholder({ size, caption, verse }: { size: number; caption?: string;
 export function Arch({ source, label, width, height, drift, children, style }: {
   source?: ImageSourcePropType; label?: string; width: number; height: number; drift?: boolean; children?: React.ReactNode; style?: StyleProp<ViewStyle>;
 }) {
-  const { colors, reducedMotion } = useApp();
+  const { colors, reducedMotion } = useTheme();
   const scale = useRef(new Animated.Value(1)).current;
   const moving = !!drift && !!source && !reducedMotion;
   useEffect(() => {

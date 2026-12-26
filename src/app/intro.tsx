@@ -6,7 +6,7 @@ import { Screen } from '../components/screen';
 import { T, VerseText } from '../components/text';
 import { Button } from '../components/ui';
 import { sceneArt, type SceneId } from '../content/art';
-import { useApp } from '../state/app-state';
+import { useTheme } from '../theme/theme';
 import { MAX_WIDTH } from '../theme/tokens';
 
 const SLIDES: { scene: SceneId; hindi: string; title: string; body: string }[] = [
@@ -17,7 +17,7 @@ const SLIDES: { scene: SceneId; hindi: string; title: string; body: string }[] =
 ];
 
 export default function Intro() {
-  const { colors, reducedMotion } = useApp();
+  const { colors, reducedMotion } = useTheme();
   const router = useRouter();
   const window = useWindowDimensions();
   const width = Math.min(window.width, MAX_WIDTH);

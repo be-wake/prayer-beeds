@@ -30,3 +30,5 @@ export const CHARACTERS: Character[] = [
   { id: 'kuber', name: 'Kuber', native: 'कुबेर', role: 'God of wealth', about: 'Treasurer of the gods and guardian of the north. Lanka was his city before Ravana, his half-brother, took it.', calledAs: [{ word: 'कुबेर', verseId: 'c15' }] },
   { id: 'surya', name: 'Surya', native: 'सूर्य', role: 'God of the sun', about: 'As a child, Hanuman mistook the rising sun for a ripe fruit and flew up to eat it. Later, Surya became his teacher.', calledAs: [{ word: 'भानू', verseId: 'c18' }] },
 ];
+
+export const charactersIn = (verseId: string) => CHARACTERS.filter((c) => c.calledAs.some((n) => n.verseId === verseId));

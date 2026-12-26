@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Verse } from '../content/chalisa';
 import { useApp } from '../state/app-state';
 import { font } from '../theme/fonts';
+import { useTheme } from '../theme/theme';
 import { motion, radius } from '../theme/tokens';
 import { T, VerseText } from './text';
 import { Button } from './ui';
@@ -13,7 +14,8 @@ export const DRAWER_PEEK = 84;
 
 /** Pull-up drawer over the reader: word meanings, translation, and the story behind the verse. */
 export function MeaningDrawer({ verse, height }: { verse: Verse; height: number }) {
-  const { colors, access, reducedMotion, isDark } = useApp();
+  const { access } = useApp();
+  const { colors, reducedMotion, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [open, setOpen] = useState(false);

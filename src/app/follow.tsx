@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 import { Avatar } from '../components/avatar';
 import { FlowerProgress } from '../components/flowers';
@@ -10,33 +10,22 @@ import { IconButton, Press } from '../components/ui';
 import { Icon } from '../components/icon';
 import { VerseLines } from '../components/verse-lines';
 import { LINES, VERSES, verseName } from '../content/chalisa';
-import { useApp } from '../state/app-state';
+import { clock, FOLLOW_SECONDS } from '../lib/follow';
+import { useFollowAlong } from '../state/use-follow-along';
 import { useStayAwake } from '../state/use-stay-awake';
 import { useTanpura } from '../state/use-tanpura';
-
-/** Seconds per line: 92 lines come to a little over nine minutes. */
-const PACE = 6;
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+import { useTheme } from '../theme/theme';
 
 /** Lines move by themselves over the tanpura, at a steady chanting pace. */
 export default function FollowAlong() {
-  const { colors } = useApp();
+  const { colors } = useTheme();
   const router = useRouter();
   const tanpura = useTanpura();
-  const [second, setSecond] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const total = LINES.length * PACE;
-  const index = Math.min(LINES.length - 1, Math.floor(second / PACE));
+  const { second, index, playing, ended, setPlaying, goTo } = useFollowAlong();
   const { verseIndex, lineIndex } = LINES[index];
   const verse = VERSES[verseIndex];
-  const ended = second >= total;
   useStayAwake(playing && !ended);
 
-  useEffect(() => {
-    if (!playing || ended) return;
-    const timer = setInterval(() => setSecond((s) => s + 1), 1000);
-    return () => clearInterval(timer);
-  }, [playing, ended]);
   useEffect(() => { if (ended) router.replace('/prayer'); }, [ended, router]);
 
   const toggle = () => {
@@ -44,17 +33,17 @@ export default function FollowAlong() {
     setPlaying(!playing);
   };
   return (
-    <Screen header={<Header title="Follow along" hindi="श्रवण" detail={`${clock(second)} of ${clock(total)}`} right={<TanpuraControls tanpura={tanpura} />} />}>
+    <Screen header={<Header title="Follow along" hindi="श्रवण" detail={`${clock(second)} of ${clock(FOLLOW_SECONDS)}`} right={<TanpuraControls tanpura={tanpura} />} />}>
       <View style={{ alignItems: 'center', marginTop: 28, marginBottom: 22 }}><Avatar id="lotus" size={150} /></View>
       <View style={{ marginHorizontal: -8 }}><FlowerProgress reached={verseIndex + 1} /></View>
       <T kind="strong" color={colors.tealText} center style={{ marginTop: 18, marginBottom: 6 }}>{verseName(verse)}</T>
-      <View style={{ minHeight: 268 }}><VerseLines verse={verse} current={lineIndex} onSelect={(i) => setSecond((index - lineIndex + i) * PACE)} /></View>
+      <View style={{ minHeight: 268 }}><VerseLines verse={verse} current={lineIndex} onSelect={(i) => goTo(index - lineIndex + i)} /></View>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 26 }}>
-        <IconButton icon="back" kind="outline" label="Previous line" disabled={index === 0} onPress={() => setSecond((index - 1) * PACE)} />
+        <IconButton icon="back" kind="outline" label="Previous line" disabled={index === 0} onPress={() => goTo(index - 1)} />
         <Press aria-label={playing ? 'Pause' : 'Play'} onPress={toggle} style={{ width: 68, height: 68, borderRadius: 34, backgroundColor: colors.teal, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={playing ? 'pause' : 'play'} size={30} color="#FFFFFF" />
         </Press>
-        <IconButton icon="forward" kind="learn" label="Next line" onPress={() => setSecond((index + 1) * PACE)} />
+        <IconButton icon="forward" kind="learn" label="Next line" onPress={() => goTo(index + 1)} />
       </View>
     </Screen>
   );

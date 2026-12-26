@@ -2,13 +2,15 @@ import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { useApp } from '../state/app-state';
 import { TRIAL_DAYS } from '../lib/access';
+import { useTheme } from '../theme/theme';
 import { Icon } from './icon';
 import { T } from './text';
 import { Button, Card } from './ui';
 
 /** Shown in place of learning features when there is no trial or plan. */
 export function Locked({ what }: { what: string }) {
-  const { access, colors } = useApp();
+  const { access } = useApp();
+  const { colors } = useTheme();
   const router = useRouter();
   return (
     <View style={{ marginTop: 24 }}>

@@ -111,3 +111,5 @@ export const LINES: Line[] = VERSES.flatMap((verse, verseIndex) =>
 
 export const verseName = (verse: Verse) =>
   `${verse.kind === 'doha' ? 'Doha' : 'Chaupai'} ${verse.number}`;
+
+export const verseById = (id: string) => VERSES.find((v) => v.id === id);

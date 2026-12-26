@@ -6,14 +6,15 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '../components/toast';
-import { AppProvider, useApp } from '../state/app-state';
+import { AppProvider } from '../state/app-state';
 import { startupFonts } from '../theme/fonts';
+import { useTheme } from '../theme/theme';
 import { MAX_WIDTH } from '../theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
 
 function Navigator() {
-  const { colors, isDark } = useApp();
+  const { colors, isDark } = useTheme();
   useEffect(() => { SplashScreen.hideAsync(); }, []);
   return (
     <View style={{ flex: 1, backgroundColor: colors.deep, alignItems: 'center' }}>
