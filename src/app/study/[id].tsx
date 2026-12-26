@@ -34,9 +34,9 @@ export default function StudyVerse() {
       : <Button kind="learning" label="Understood" onPress={() => { update((d) => withVerseUnderstood(d, verse.id)); move(); }} />}>
       <View style={{ alignItems: 'center', marginVertical: 16 }}><ArtFrame source={verseArt[`${verse.id}-1`]} label={verseName(verse)} size={210} caption={verseName(verse)} /></View>
       <VerseLines verse={verse} />
-      <SectionHeader title="Meaning" hindi="अर्थ" />
+      <SectionHeader title="Meaning" />
       <T kind="lead" color={colors.body}>{verse.meaning}</T>
-      <SectionHeader title="Word by word" hindi="शब्दार्थ" />
+      <SectionHeader title="Word by word" />
       <ListCard>
         {verse.words.map((w, i) => (
           <View key={w.word} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, borderTopWidth: i ? 1 : 0, borderTopColor: colors.divider }}>
@@ -48,10 +48,10 @@ export default function StudyVerse() {
           </View>
         ))}
       </ListCard>
-      {verse.note && (<><SectionHeader title="The story" hindi="कथा" /><T color={colors.body}>{verse.note}</T></>)}
+      {verse.note && (<><SectionHeader title="The story" /><T color={colors.body}>{verse.note}</T></>)}
       {people.length > 0 && (
         <>
-          <SectionHeader title="Who is named here" hindi="पात्र" />
+          <SectionHeader title="Who is named here" />
           <ListCard>
             {people.map((c, i) => <Row key={c.id} first={i === 0} title={c.name} detail={c.role} onPress={() => router.push(`/glossary/${c.id}`)} />)}
           </ListCard>

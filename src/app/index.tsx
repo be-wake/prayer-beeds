@@ -30,8 +30,7 @@ export default function Splash() {
       </View>
       {/* Solid cloth behind the name so the rows of राम do not run through it. */}
       <View style={{ alignItems: 'center', marginTop: 20, paddingHorizontal: 18, paddingVertical: 8, backgroundColor: art.splash }}>
-        <T lang="hi" color={art.goldLight} style={{ fontFamily: font.hindi, fontSize: 34, lineHeight: 50 }}>हनुमान चालीसा</T>
-        <T kind="title" color={art.gold}>Hanuman Chalisa</T>
+        <T kind="h1" color={art.goldLight}>Hanuman Chalisa</T>
       </View>
     </View>
   );

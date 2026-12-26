@@ -26,7 +26,7 @@ export default function Prayer() {
   }, [praying, reducedMotion, pulse]);
   const archHeight = Math.min(290, height * 0.33);
   return (
-    <Screen header={<Header title="Prayer" hindi="प्रार्थना" />} contentStyle={{ alignItems: 'center' }}
+    <Screen header={<Header title="Prayer" />} contentStyle={{ alignItems: 'center' }}
       footer={<Button label="Mark this paath complete" onPress={() => { completePaath(); router.replace('/done'); }} />}>
       <View style={{ marginTop: 24 }}><Arch source={sceneArt.shrine} label="Hanuman at his shrine" width={archHeight * 0.8} height={archHeight} /></View>
       <T kind="h2" center style={{ marginTop: 24 }}>Say your prayers to Hanuman</T>

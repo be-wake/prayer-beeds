@@ -20,7 +20,7 @@ export default function CharacterProfile() {
   const c = CHARACTERS[index];
   const go = (to: number) => router.replace(`/glossary/${CHARACTERS[to].id}`);
   return (
-    <Screen key={c.id} header={<Header title="Glossary" hindi="शब्दकोश" detail={`${index + 1} of ${CHARACTERS.length}`} />}>
+    <Screen key={c.id} header={<Header title="Glossary" detail={`${index + 1} of ${CHARACTERS.length}`} />}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18 }}>
         <IconButton icon="back" kind="outline" label="Previous character" disabled={index === 0} onPress={() => go(index - 1)} />
         <Arch source={portraitArt[c.id]} label={c.name} width={200} height={230} />

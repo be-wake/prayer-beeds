@@ -15,7 +15,7 @@ export default function Glossary() {
   const [query, setQuery] = useState('');
   const found = searchCharacters(query);
   return (
-    <Screen header={<Header title="Glossary" hindi="शब्दकोश" detail={`${CHARACTERS.length} names and stories`} />}>
+    <Screen header={<Header title="Glossary" detail={`${CHARACTERS.length} names and stories`} />}>
       <View style={{ marginVertical: 16 }}>
         <Field hideLabel icon="search" label="Search characters" placeholder="Search characters, e.g. Siya" value={query} onChangeText={setQuery} autoCorrect={false} />
       </View>

@@ -1,31 +1,36 @@
 import { View } from 'react-native';
 import { plural } from '../lib/labels';
-import { bestStreak, currentStreak, week } from '../lib/streak';
+import { currentStreak, week } from '../lib/streak';
 import { useApp } from '../state/app-state';
-import { useTheme } from '../theme/theme';
 import { Bud, Lotus } from './flowers';
 import { T } from './text';
-import { Card } from './ui';
+import { Card, Press } from './ui';
 
-/** Lotus for a day read, bud for not yet. A missed day is never marked in red. */
-export function StreakWeek() {
+/** The streak in one slim line: a lotus for a day read, a bud for not yet. A missed day is never marked in red. */
+export function StreakWeek({ onPress }: { onPress?: () => void }) {
   const { data, now } = useApp();
-  const { colors } = useTheme();
   const streak = currentStreak(data.completedDays, now);
-  return (
-    <Card style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 10 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <T kind="title">{streak === 0 ? 'Begin today' : plural(streak, 'day')}</T>
-        <T kind="small" color={colors.caption} style={{ fontSize: 12 }}>Best {bestStreak(data.completedDays)}</T>
+  const title = streak === 0 ? 'Begin today' : plural(streak, 'day');
+  const total = `${plural(data.paathCount, 'paath')} so far`;
+  const style = { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingVertical: 8, paddingHorizontal: 14 } as const;
+  const content = (
+    <>
+      <View style={{ flex: 1 }}>
+        <T kind="strong">{title}</T>
+        <T kind="small">{total}</T>
       </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', gap: 2 }}>
         {week(data.completedDays, now).map((d) => (
-          <View key={d.key} role="img" aria-label={`${d.today ? 'Today' : d.key}, ${d.done ? 'read' : 'not yet'}`} style={{ alignItems: 'center', gap: 2, width: 38 }}>
-            <View style={{ height: 34, justifyContent: 'center' }}>{d.done ? <Lotus /> : <Bud today={d.today} />}</View>
-            <T kind={d.today ? 'strong' : 'small'} color={d.today ? colors.sindoor : colors.caption} style={{ fontSize: 11, lineHeight: 14 }}>{d.today ? 'Today' : d.label}</T>
+          <View key={d.key} role="img" aria-label={`${d.today ? 'Today' : d.key}, ${d.done ? 'read' : 'not yet'}`}>
+            {d.done ? <Lotus size={24} /> : <Bud size={24} today={d.today} />}
           </View>
         ))}
       </View>
+    </>
+  );
+  return (
+    <Card padded={false}>
+      {onPress ? <Press aria-label={`Your streak. ${title}, ${total}`} onPress={onPress} style={style}>{content}</Press> : <View style={style}>{content}</View>}
     </Card>
   );
 }
