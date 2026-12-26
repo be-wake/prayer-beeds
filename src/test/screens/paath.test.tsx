@@ -34,10 +34,10 @@ test('Follow along moves by itself, pauses, and ends at the prayer', async () =>
   jest.useFakeTimers();
   await press('Play');
   await act(() => { jest.advanceTimersByTime(PACE * 1000); });
-  expect(screen.getByText('0:06 of 9:12')).toBeTruthy();
+  expect(screen.getByText('0:06 of 9:24')).toBeTruthy();
   await press('Pause');
   await act(() => { jest.advanceTimersByTime(PACE * 1000); });
-  expect(screen.getByText('0:06 of 9:12')).toBeTruthy();
+  expect(screen.getByText('0:06 of 9:24')).toBeTruthy();
   await press('Play');
   await act(() => { jest.advanceTimersByTime(LINES.length * PACE * 1000); });
   expect(screen).toHavePathname('/prayer');

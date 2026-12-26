@@ -16,7 +16,7 @@ Press `i`, `a` or `w` for iOS, Android or web, or scan the QR code. The temple b
 | Command | What it does |
 | --- | --- |
 | `npm run typecheck` | TypeScript |
-| `npm test` | Saved data, streaks, trial, reminders, quizzes, transliteration |
+| `npm test` | Saved data, streaks, milestones, trial, reminders, quizzes, transliteration |
 | `npm run sounds` | Regenerates the tanpura loops and the bell in `assets/sounds` |
 
 ## Where things are
@@ -29,6 +29,13 @@ Press `i`, `a` or `w` for iOS, Android or web, or scan the QR code. The temple b
 - `src/lib`: logic without any interface
 - `src/state/app-data.ts`: what the app remembers, and the rules for changing it
 - `src/state`: `useApp()`, which loads and saves that data, and hooks for the tanpura, Follow along and the reader
+
+### Adding to it
+
+- **A milestone**: a row in `src/lib/milestones.ts`. Home and the completion screen follow.
+- **A feedback topic**: a word in `src/lib/feedback.ts`.
+- **Something new to remember**: a field in `AppData` with its default in `INITIAL`. Readers who already have the app get the default.
+- **Something that waits on an account, a store or an address**: a setting in `src/config.ts`, and the screen hides it until it is filled in.
 
 ## Tests
 

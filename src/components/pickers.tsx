@@ -1,13 +1,16 @@
 import { View } from 'react-native';
-import { LINES } from '../content/chalisa';
+import { verseById } from '../content/chalisa';
 import { READY_LANGUAGES, SCRIPTS, type ScriptId } from '../content/scripts';
 import { clockLabel, setHalf, stepHour, stepMinute, type Time } from '../lib/dates';
+import { rhythmLabel, type Reminder } from '../lib/reminders';
 import { showsRoman } from '../state/app-data';
 import { useTheme } from '../theme/theme';
 import { radius } from '../theme/tokens';
 import { Icon } from './icon';
 import { T, VerseText } from './text';
 import { Card, Chip, Choice, IconButton, ListCard, Press, Row, Tag, Toggle } from './ui';
+
+const SAMPLE = verseById('c1')!;
 
 export function ScriptPicker({ script, showRoman, onChange }: {
   script: ScriptId; showRoman: boolean; onChange: (change: { script: ScriptId } | { showRoman: boolean }) => void;
@@ -17,8 +20,13 @@ export function ScriptPicker({ script, showRoman, onChange }: {
     <View style={{ gap: 12 }}>
       <Card>
         <T kind="label" color={colors.tealText} style={{ marginBottom: 6 }}>Preview</T>
-        <VerseText script={script} color={colors.actionText}>{LINES[8].text}</VerseText>
-        {showsRoman({ script, showRoman }) && <VerseText script="roman" color={colors.muted}>{LINES[8].text}</VerseText>}
+        {SAMPLE.lines.map((line) => (
+          <View key={line}>
+            <VerseText script={script} color={colors.actionText}>{line}</VerseText>
+            {showsRoman({ script, showRoman }) && <VerseText script="roman" color={colors.muted}>{line}</VerseText>}
+          </View>
+        ))}
+        <T color={colors.muted} style={{ marginTop: 8 }}>{SAMPLE.meaning}</T>
       </Card>
       <View role="radiogroup" aria-label="Reading script" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {SCRIPTS.map((s) => {
@@ -64,17 +72,19 @@ function Stepper({ value, label, onChange }: { value: string; label: string; onC
   );
 }
 
-export function TimePicker({ hour, minute, onChange }: Time & { onChange: (time: Time) => void }) {
+/** `name` tells two pickers on one screen apart, for example "Second". */
+export function TimePicker({ hour, minute, name, onChange }: Time & { name?: string; onChange: (time: Time) => void }) {
+  const say = (label: string) => (name ? `${name} ${label.toLowerCase()}` : label);
   const time = { hour, minute };
   const am = hour < 12;
   return (
-    <View aria-label={`Time, ${clockLabel(hour, minute)}`} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-      <Stepper label="Hour" value={String(hour % 12 || 12)} onChange={(step) => onChange(stepHour(time, step))} />
+    <View aria-label={`${say('Time')}, ${clockLabel(hour, minute)}`} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+      <Stepper label={say('Hour')} value={String(hour % 12 || 12)} onChange={(step) => onChange(stepHour(time, step))} />
       <T kind="display">:</T>
-      <Stepper label="Minute" value={String(minute).padStart(2, '0')} onChange={(step) => onChange(stepMinute(time, step))} />
+      <Stepper label={say('Minute')} value={String(minute).padStart(2, '0')} onChange={(step) => onChange(stepMinute(time, step))} />
       <View style={{ gap: 8, marginLeft: 12 }}>
-        <Chip label="AM" selected={am} onPress={() => onChange(setHalf(time, 'AM'))} />
-        <Chip label="PM" selected={!am} onPress={() => onChange(setHalf(time, 'PM'))} />
+        <Chip label="AM" name={name && `${name} AM`} selected={am} onPress={() => onChange(setHalf(time, 'AM'))} />
+        <Chip label="PM" name={name && `${name} PM`} selected={!am} onPress={() => onChange(setHalf(time, 'PM'))} />
       </View>
     </View>
   );
@@ -95,5 +105,23 @@ export function DayPicker({ days, onChange }: { days: boolean[]; onChange: (days
         </View>
       ))}
     </View>
+  );
+}
+
+/** How often, at what time and on which days, with the result in one sentence. */
+export function RhythmPicker({ reminder, onChange }: { reminder: Reminder; onChange: (change: Partial<Reminder>) => void }) {
+  const { colors } = useTheme();
+  const { hour, minute, second } = reminder;
+  return (
+    <Card style={{ gap: 14 }}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Chip label="Once a day" selected={!second} onPress={() => onChange({ second: null })} />
+        <Chip label="Twice a day" selected={!!second} onPress={() => second || onChange({ second: { hour: (hour + 12) % 24, minute } })} />
+      </View>
+      <TimePicker hour={hour} minute={minute} name={second ? 'First' : undefined} onChange={onChange} />
+      {second && <TimePicker {...second} name="Second" onChange={(time) => onChange({ second: time })} />}
+      <DayPicker days={reminder.days} onChange={(days) => onChange({ days })} />
+      <T kind="small" center color={colors.muted}>{rhythmLabel(reminder)} Tuesdays and Saturdays are traditionally devoted to Hanuman.</T>
+    </Card>
   );
 }

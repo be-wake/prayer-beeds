@@ -7,4 +7,4 @@ test('each line lasts six seconds and the last one holds', () => {
   expect(lineAt(FOLLOW_SECONDS)).toBe(LINES.length - 1);
 });
 
-test('clock', () => expect([clock(0), clock(65), clock(552)]).toEqual(['0:00', '1:05', '9:12']));
+test('clock', () => expect([clock(0), clock(65), clock(FOLLOW_SECONDS)]).toEqual(['0:00', '1:05', '9:24']));

@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Avatar } from '../components/avatar';
+import { PaathCount } from '../components/home/paath-count';
 import { Tile } from '../components/home/tile';
 import { TodaysPaath } from '../components/home/todays-paath';
 import { TrialBanner } from '../components/home/trial-banner';
@@ -10,11 +11,11 @@ import { Screen } from '../components/screen';
 import { StreakWeek } from '../components/streak-week';
 import { T } from '../components/text';
 import { Button, Card, IconButton, ListCard, Press, ProgressBar, Row, SectionHeader } from '../components/ui';
+import { config } from '../config';
 import { VERSES } from '../content/chalisa';
 import { CHARACTERS } from '../content/glossary';
-import { clockLabel } from '../lib/dates';
 import { remindersSupported } from '../lib/notifications';
-import { daysLabel } from '../lib/reminders';
+import { daysLabel, timesLabel } from '../lib/reminders';
 import { useApp } from '../state/app-state';
 import { useTheme } from '../theme/theme';
 
@@ -52,6 +53,9 @@ export default function Home() {
         <SectionHeader title="Today’s paath" hindi="आज का पाठ" />
         <TodaysPaath />
 
+        <SectionHeader title="Your paaths" hindi="पाठ गणना" />
+        <PaathCount count={data.paathCount} />
+
         {access.trialUsed && !data.subscribed && <TrialBanner daysLeft={access.trialDaysLeft} />}
 
         <SectionHeader title="Study with meaning" hindi="अर्थ सहित" />
@@ -69,7 +73,12 @@ export default function Home() {
 
         {remindersSupported && <SectionHeader title="Reminder" hindi="स्मरण" />}
         {remindersSupported && <ListCard>
-          <Row first icon="clock" title={reminder.on ? clockLabel(reminder.hour, reminder.minute) : 'No reminder set'} detail={reminder.on ? daysLabel(reminder.days) : 'Choose a time to read each day'} onPress={() => router.push('/reminders')} />
+          <Row first icon="clock" title={reminder.on ? timesLabel(reminder) : 'No reminder set'} detail={reminder.on ? daysLabel(reminder.days) : 'Choose a time to read each day'} onPress={() => router.push('/reminders')} />
+        </ListCard>}
+
+        {config.supportEmail && <SectionHeader title="Help us shape Ek Yatra" hindi="सुझाव" />}
+        {config.supportEmail && <ListCard>
+          <Row first icon="message" title="Send feedback" detail="Tell us what felt wrong, slow or lovely" onPress={() => router.push('/feedback')} />
         </ListCard>}
       </Screen>
       <MenuDrawer open={menu} onClose={() => setMenu(false)} />

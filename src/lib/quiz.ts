@@ -29,11 +29,14 @@ function rhyme(a: string, b: string): number {
   return n;
 }
 
+/** Questions come from the verses themselves, not from the jaikara after them. */
+const VERSE_LINES = LINES.map((_, i) => i).filter((i) => LINES[i].lineIndex < VERSES[LINES[i].verseIndex].lines.length);
+
 function blank(index: number, random: Random): Question {
   const { verseIndex, lineIndex, text } = LINES[index];
   const answer = lastWord(text);
   const own = new Set(VERSES[verseIndex].lines.map(lastWord));
-  const others = [...new Set(LINES.map((l) => lastWord(l.text)))].filter((w) => !own.has(w));
+  const others = [...new Set(VERSE_LINES.map((i) => lastWord(LINES[i].text)))].filter((w) => !own.has(w));
   const wrong = shuffle(others, random).sort((a, b) => rhyme(b, answer) - rhyme(a, answer)).slice(0, 2);
   return {
     verseIndex, lineIndex, answer,
@@ -45,20 +48,19 @@ function blank(index: number, random: Random): Question {
 function next(index: number, random: Random): Question {
   const { verseIndex, lineIndex, text } = LINES[index];
   const answer = LINES[index + 1].text;
-  const wrong = shuffle(LINES.filter((l) => l.verseIndex !== verseIndex && l.text !== answer), random).slice(0, 2);
+  const wrong = shuffle(VERSE_LINES.map((i) => LINES[i]).filter((l) => l.verseIndex !== verseIndex && l.text !== answer), random).slice(0, 2);
   return { verseIndex, lineIndex, prompt: text, answer, options: shuffle([answer, ...wrong.map((l) => l.text)], random) };
 }
 
 function picture(index: number, random: Random): Question {
   const { verseIndex, lineIndex, text } = LINES[index];
-  const wrong = shuffle(LINES.filter((l) => l.verseIndex !== verseIndex), random).slice(0, 2);
+  const wrong = shuffle(VERSE_LINES.map((i) => LINES[i]).filter((l) => l.verseIndex !== verseIndex), random).slice(0, 2);
   return { verseIndex, lineIndex, prompt: '', answer: text, options: shuffle([text, ...wrong.map((l) => l.text)], random) };
 }
 
 /** `painted` lists the LINES indexes that have art, for picture questions. */
 export function buildQuiz(mode: QuizMode, painted: number[] = [], random: Random = Math.random): Question[] {
-  const all = LINES.map((_, i) => i);
-  const pool = mode === 'picture' ? painted : mode === 'next' ? all.slice(0, -1) : all;
+  const pool = mode === 'picture' ? painted.filter((i) => VERSE_LINES.includes(i)) : mode === 'next' ? VERSE_LINES.slice(0, -1) : VERSE_LINES;
   const make = { blank, next, picture }[mode];
   return shuffle(pool, random).slice(0, QUIZ_LENGTH).map((i) => make(i, random));
 }
