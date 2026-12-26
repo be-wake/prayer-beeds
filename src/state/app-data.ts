@@ -3,7 +3,7 @@ import { sankalpKind } from '../content/sankalps';
 import { SCRIPTS, type ScriptId } from '../content/scripts';
 import { SCALES, type Scale } from '../content/tanpura';
 import { dayKey } from '../lib/dates';
-import type { QuizMode } from '../lib/quiz';
+import type { QuizId } from '../lib/quiz';
 import type { Reminder } from '../lib/reminders';
 import { withSankalpPaath, type Sankalp } from '../lib/sankalp';
 import { withDefaults } from '../lib/saved';
@@ -26,8 +26,10 @@ export type AppData = {
   paathCount: number;
   /** Where today's paath was left, as an index into LINES. */
   resume: { day: string; line: number } | null;
+  /** How many verses of today's mala are recited. */
+  mala: { day: string; verses: number } | null;
   understood: string[];
-  quizBest: Partial<Record<QuizMode, number>>;
+  quizBest: Partial<Record<QuizId, number>>;
   /** The vow the reader is keeping, if any. */
   sankalp: Sankalp | null;
   scale: Scale;
@@ -37,7 +39,7 @@ export type AppData = {
 export const INITIAL: AppData = {
   onboarded: false, name: '', avatar: 'lotus', script: 'devanagari', showRoman: true,
   reminder: { on: false, hour: 6, minute: 0, second: null, days: Array(7).fill(true), tone: 'bell', override: null },
-  trialStart: null, trialSeen: null, subscribed: false, completedDays: [], paathCount: 0, resume: null, understood: [],
+  trialStart: null, trialSeen: null, subscribed: false, completedDays: [], paathCount: 0, resume: null, mala: null, understood: [],
   quizBest: {}, sankalp: null, scale: 'cs', theme: 'system',
 };
 
@@ -59,6 +61,7 @@ export const withPaathDone = (data: AppData, now: Date): AppData => ({
   paathCount: data.paathCount + 1,
   sankalp: data.sankalp && withSankalpPaath(data.sankalp, now),
   resume: null,
+  mala: null,
 });
 
 /** Notes the latest moment of a trial, so that turning the clock back gains nothing. */
@@ -71,8 +74,8 @@ export const withVerseUnderstood = (data: AppData, verseId: string): AppData => 
   ...data, understood: [...new Set([...data.understood, verseId])],
 });
 
-export const withQuizScore = (data: AppData, mode: QuizMode, score: number): AppData => ({
-  ...data, quizBest: { ...data.quizBest, [mode]: Math.max(data.quizBest[mode] ?? 0, score) },
+export const withQuizScore = (data: AppData, id: QuizId, score: number): AppData => ({
+  ...data, quizBest: { ...data.quizBest, [id]: Math.max(data.quizBest[id] ?? 0, score) },
 });
 
 /** A fresh start. The trial and plan are not personal data; erasing them would restart the free days. */
@@ -81,6 +84,10 @@ export const erased = ({ trialStart, trialSeen, subscribed }: AppData): AppData 
 /** The line to go on from, if today's paath was left partway. */
 export const lineToResume = ({ resume }: Pick<AppData, 'resume'>, now: Date): number =>
   resume?.day === dayKey(now) ? resume.line : 0;
+
+/** Verses already recited, if today's mala was left partway. */
+export const malaPlace = ({ mala }: Pick<AppData, 'mala'>, now: Date): number =>
+  mala?.day === dayKey(now) ? mala.verses : 0;
 
 /** Roman is an aid below another script, never below itself. */
 export const showsRoman = ({ showRoman, script }: Pick<AppData, 'showRoman' | 'script'>) => showRoman && script !== 'roman';

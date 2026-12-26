@@ -1,4 +1,4 @@
-import { erased, INITIAL, lineToResume, restore, showsRoman, withPaathDone, withQuizScore, withTrialSeen, withVerseUnderstood } from './app-data';
+import { erased, INITIAL, lineToResume, malaPlace, restore, showsRoman, withPaathDone, withQuizScore, withTrialSeen, withVerseUnderstood } from './app-data';
 
 const now = new Date(2026, 2, 10, 6);
 
@@ -19,6 +19,12 @@ test('a paath also counts towards the sankalp, and an unknown sankalp is let go'
   expect(withPaathDone({ ...INITIAL, sankalp }, now).sankalp?.paaths).toEqual({ '2026-03-10': 1 });
   expect(restore({ sankalp })).toMatchObject({ sankalp });
   expect(restore({ sankalp: { ...sankalp, kind: 'gone' } }).sankalp).toBeNull();
+});
+
+test('a mala is kept for today only, and ends with the paath', () => {
+  const mala = { day: '2026-03-10', verses: 12 };
+  expect([malaPlace({ mala }, now), malaPlace({ mala }, new Date(2026, 2, 11)), malaPlace({ mala: null }, now)]).toEqual([12, 0, 0]);
+  expect(withPaathDone({ ...INITIAL, mala }, now).mala).toBeNull();
 });
 
 test('only today’s place is resumed', () => {

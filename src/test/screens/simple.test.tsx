@@ -4,7 +4,7 @@ import { openApp } from '../open-app';
 const press = async (label: string) => fireEvent.press(screen.getByLabelText(label));
 const DEVANAGARI = /[\u0900-\u097F]/;
 
-test.each(['/home', '/quiz', '/profile', '/reminders', '/settings', '/sankalp', '/sankalp/days-11', '/prayer', '/follow', '/done', '/privacy'])('%s labels things in one language', async (url) => {
+test.each(['/home', '/quiz', '/mala', '/profile', '/reminders', '/settings', '/sankalp', '/sankalp/days-11', '/prayer', '/follow', '/done', '/privacy'])('%s labels things in one language', async (url) => {
   // With the verses in Roman, any Devanagari left would be a label.
   await openApp(url, { script: 'roman', name: 'Asha' });
   const mixed = screen.queryAllByText(DEVANAGARI).filter((t) => t.props['aria-hidden'] !== true);

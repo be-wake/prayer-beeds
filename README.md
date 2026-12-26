@@ -16,14 +16,14 @@ Press `i`, `a` or `w` for iOS, Android or web, or scan the QR code. The temple b
 | Command | What it does |
 | --- | --- |
 | `npm run typecheck` | TypeScript |
-| `npm test` | Saved data, streaks, milestones, sankalps, the calendar, trial, reminders, quizzes, transliteration |
+| `npm test` | Saved data, streaks, milestones, sankalps, the calendar, trial, reminders, quizzes, the mala, transliteration |
 | `npm run sounds` | Regenerates the tanpura loops and the bell in `assets/sounds` |
 
 ## Where things are
 
 - `src/app`: one file per screen (expo-router). Screens arrange pieces; rules live in `src/lib` and `src/state`.
 - `src/components/ui`: buttons, cards, rows, chips, choices, sheets. They know the theme and nothing else about the app, so they can be used anywhere.
-- `src/components`: larger pieces, with those of one screen in their own folder (`home`, `quiz`, `sankalp`)
+- `src/components`: larger pieces, with those of one screen in their own folder (`home`, `mala`, `quiz`, `sankalp`)
 - `src/theme`: colours, spacing and motion from the Ek Yatra design system (`tokens.ts`), fonts, and `useTheme()`
 - `src/content`: the verses, meanings, scripts, glossary, avatars, tanpura scales and art list
 - `src/lib`: logic without any interface
@@ -33,6 +33,7 @@ Press `i`, `a` or `w` for iOS, Android or web, or scan the QR code. The temple b
 ### Adding to it
 
 - **A milestone**: a row in `src/lib/milestones.ts`. The profile and the completion screen follow.
+- **A verse quiz**: `src/content/quiz-sets.ts` says which verses each covers. The questions are made from the verses by `src/lib/quiz.ts`, so there is nothing else to write.
 - **A sankalp**: a row in `src/content/sankalps.ts`. Its rules (grace days, rest, continuing once) are in `src/lib/sankalp.ts`.
 - **A feedback topic**: a word in `src/lib/feedback.ts`.
 - **Something new to remember**: a field in `AppData` with its default in `INITIAL`. Readers who already have the app get the default.

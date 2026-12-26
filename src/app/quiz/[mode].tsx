@@ -7,23 +7,42 @@ import { Header, Screen } from '../../components/screen';
 import { T } from '../../components/text';
 import { Button, ProgressBar } from '../../components/ui';
 import { paintedLines } from '../../content/art';
-import { buildQuiz, isQuizMode, type QuizMode } from '../../lib/quiz';
+import { QUIZ_SETS } from '../../content/quiz-sets';
+import { buildQuiz, buildSetQuiz, isQuizMode, quizSet, type QuizId } from '../../lib/quiz';
 import { isLastQuestion, isOver, nextQuestion, pick, startRound } from '../../lib/quiz-round';
 import { withQuizScore } from '../../state/app-data';
 import { useApp } from '../../state/app-state';
 import { useTheme } from '../../theme/theme';
 
+/** A verse quiz lets the reader try until right; a game settles on the first pick. */
+function newRound(id: QuizId) {
+  const set = quizSet(id);
+  return set ? startRound(buildSetQuiz(set), true) : startRound(isQuizMode(id) ? buildQuiz(id, paintedLines()) : []);
+}
+
 export default function Quiz() {
-  const { mode } = useLocalSearchParams<{ mode: QuizMode }>();
+  const { mode } = useLocalSearchParams<{ mode: QuizId }>();
+  return <Play key={mode} id={mode} />;
+}
+
+function Play({ id }: { id: QuizId }) {
   const { access, update } = useApp();
   const router = useRouter();
-  const [round, setRound] = useState(() => startRound(isQuizMode(mode) ? buildQuiz(mode, paintedLines()) : []));
-  const { questions, at, picked, score } = round;
+  const [round, setRound] = useState(() => newRound(id));
+  const { questions, at, picked, missed, score } = round;
+  const title = quizSet(id)?.title ?? 'Learn by heart';
+  const following = QUIZ_SETS[QUIZ_SETS.findIndex((s) => s.id === id) + 1];
   if (!access.full || !questions.length) return <Redirect href="/quiz" />;
 
   if (isOver(round)) {
     return (
-      <Screen header={<Header title="Learn by heart" />} footer={<><Button kind="learning" label="Play again" onPress={() => setRound(startRound(buildQuiz(mode, paintedLines())))} /><Button kind="text" label="Back to games" onPress={() => router.dismissTo('/quiz')} /></>}>
+      <Screen header={<Header title={title} />} footer={
+        <>
+          {quizSet(id) && following && <Button kind="learning" label={`Go on to ${following.title}`} onPress={() => router.replace(`/quiz/${following.id}`)} />}
+          <Button kind={quizSet(id) && following ? 'secondary' : 'learning'} label="Play again" onPress={() => setRound(newRound(id))} />
+          <Button kind="text" label="Back to the list" onPress={() => router.dismissTo('/quiz')} />
+        </>
+      }>
         <RoundResult score={score} of={questions.length} />
       </Screen>
     );
@@ -31,13 +50,13 @@ export default function Quiz() {
 
   const last = isLastQuestion(round);
   const next = () => {
-    if (last) update((d) => withQuizScore(d, mode, score));
+    if (last) update((d) => withQuizScore(d, id, score));
     setRound(nextQuestion);
   };
   return (
-    <Screen header={<Header title="Learn by heart" detail={`${at + 1} of ${questions.length}`} />} footer={picked ? <Button kind="learning" label={last ? 'See how it went' : 'Continue'} onPress={next} /> : undefined}>
+    <Screen header={<Header title={title} detail={`${at + 1} of ${questions.length}`} />} footer={picked ? <Button kind="learning" label={last ? 'See how it went' : 'Continue'} onPress={next} /> : undefined}>
       <View style={{ marginVertical: 18 }}><ProgressBar tone="learn" label="Questions" value={at / questions.length} /></View>
-      <QuestionView mode={mode} question={questions[at]} picked={picked} onPick={(option) => setRound((r) => pick(r, option))} />
+      <QuestionView question={questions[at]} picked={picked} missed={missed} onPick={(option) => setRound((r) => pick(r, option))} />
     </Screen>
   );
 }

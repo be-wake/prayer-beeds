@@ -8,7 +8,7 @@ export type Access = { full: boolean; trialDaysLeft: number; trialUsed: boolean 
 export const EVERYTHING_FREE: Access = { full: true, trialDaysLeft: 0, trialUsed: false };
 
 /**
- * Reading is always free. Meanings, study and quizzes need the trial or a plan.
+ * Reading is always free. Meanings, study, quizzes and the mala need the trial or a plan.
  * `subscribed` stays false until a store billing provider is connected.
  * `latestSeen` is the latest time the app has been open, so turning the clock back gains nothing.
  */

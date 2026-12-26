@@ -51,7 +51,7 @@ export default function Home() {
         <SectionHeader title="Learn by heart" />
         <TileRow>
           <Tile icon="book" title="Study with meaning" detail={data.understood.length ? `${data.understood.length} of ${VERSES.length} verses` : 'Word by word'} href="/study" />
-          <Tile icon="quiz" title="Recall games" detail="Line by line" href="/quiz" />
+          <Tile icon="quiz" title="Recall games" detail="Quizzes and mala" href="/quiz" />
         </TileRow>
 
         <SectionHeader title="More" />
