@@ -49,7 +49,7 @@ The Devanagari text in `src/content/chalisa.ts` is the only source. Every other 
 
 ## Publishing to Google Play
 
-`eas.json` holds the build settings. The app ID, `com.bewake.hanumanchalisa` in `app.json`, cannot change after publishing.
+`eas.json` holds the build settings. The app ID, `com.bewake.chalisa` in `app.json`, cannot change after publishing.
 
 | Command | What it does |
 | --- | --- |
