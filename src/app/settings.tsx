@@ -50,7 +50,7 @@ export default function Settings() {
         <Row first title="Profile" detail={data.name || 'Add your name'} onPress={() => router.push('/profile')} />
         {config.payments && <Row title="Plan" detail={data.subscribed ? 'Active' : access.trialDaysLeft ? `Trial, ${plural(access.trialDaysLeft, 'day')} left` : 'Free reading'} onPress={() => router.push('/trial')} />}
         {config.supportEmail && <Row title="Give feedback" onPress={() => router.push('/feedback')} />}
-        <Row title="Privacy" detail="What the app keeps, and where" onPress={() => router.push('/privacy')} />
+        <Row title="Privacy policy" detail="What the app keeps, and where" onPress={() => router.push('/privacy')} />
         <Row title="Erase everything" detail="Streak, profile and settings on this phone" onPress={() => setSheet('erase')} />
       </ListCard>
 

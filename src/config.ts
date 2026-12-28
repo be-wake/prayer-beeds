@@ -8,7 +8,7 @@ export const config = {
   /** App Store / Play Store page, used by Share and Rate. "Rate us" is hidden without it. */
   storeUrl: null as string | null,
   /** Where feedback emails go. Feedback is hidden without it. */
-  supportEmail: null as string | null,
+  supportEmail: 'bewake.verma@gmail.com' as string | null,
   /** Shown on the paywall, for example '₹99 a month'. */
   prices: { yearly: null as string | null, monthly: null as string | null, lifetime: null as string | null },
 };
