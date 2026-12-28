@@ -57,7 +57,7 @@ The Devanagari text in `src/content/chalisa.ts` is the only source. Every other 
 | `npx eas-cli@latest build -p android --profile production` | The bundle for Google Play. The build number goes up by itself |
 | `npx eas-cli@latest submit -p android` | Uploads the bundle to the internal testing track, as a draft |
 
-Google Play asks for a public privacy policy address: publish the web version and use its `/privacy` page.
+Google Play's privacy policy address is <https://be-wake.github.io/prayer-beeds/privacy/>, which GitHub Pages serves from `docs`. Change it together with `src/app/privacy.tsx`.
 
 ## Still to plug in
 
