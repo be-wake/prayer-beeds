@@ -8,9 +8,9 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#FCE3B5",
-    "ios": { "supportsTablet": true, "bundleIdentifier": "com.example.hanumanchalisa" },
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.bewake.hanumanchalisa" },
     "android": {
-      "package": "com.example.hanumanchalisa",
+      "package": "com.bewake.hanumanchalisa",
       "adaptiveIcon": { "backgroundColor": "#B5410F", "foregroundImage": "./assets/icon-foreground.png", "monochromeImage": "./assets/icon-monochrome.png" },
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
