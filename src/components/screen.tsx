@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, type PropsWithChildren, type ReactNode } from 'react';
+import { useEffect, useRef, type ComponentRef, type PropsWithChildren, type ReactNode, type RefAttributes } from 'react';
 import { Animated, ScrollView, Text, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SCRIPTS } from '../content/scripts';
@@ -45,7 +45,7 @@ export function Header({ title, hindi, detail, right, onBack }: { title: string;
 }
 
 export function Screen({ children, header, footer, scroll = true, wide, contentStyle, scrollProps }: PropsWithChildren<{
-  header?: ReactNode; footer?: ReactNode; scroll?: boolean; wide?: boolean; contentStyle?: StyleProp<ViewStyle>; scrollProps?: ScrollViewProps;
+  header?: ReactNode; footer?: ReactNode; scroll?: boolean; wide?: boolean; contentStyle?: StyleProp<ViewStyle>; scrollProps?: ScrollViewProps & RefAttributes<ComponentRef<typeof ScrollView>>;
 }>) {
   const { colors, reducedMotion } = useTheme();
   const insets = useSafeAreaInsets();

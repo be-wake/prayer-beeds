@@ -16,6 +16,8 @@ type Value = {
   /** Refreshed whenever the app returns to the foreground, so days roll over. */
   now: Date;
   update: (change: Partial<AppData> | ((data: AppData) => Partial<AppData>)) => void;
+  /** Applies one of the rules in app-data. */
+  change: (rule: (data: AppData) => AppData) => void;
   completePaath: () => void;
   reset: () => void;
 };
@@ -54,6 +56,7 @@ export function AppProvider({ children }: PropsWithChildren) {
   const update = useCallback<Value['update']>((change) => {
     setData((d) => d && { ...d, ...(typeof change === 'function' ? change(d) : change) });
   }, []);
+  const change = useCallback((rule: (data: AppData) => AppData) => setData((d) => d && rule(d)), []);
   const completePaath = useCallback(() => {
     const today = new Date();
     setNow(today);
@@ -66,9 +69,9 @@ export function AppProvider({ children }: PropsWithChildren) {
   }, []);
 
   const value = useMemo<Value | null>(() => data && {
-    data, now, update, completePaath, reset,
+    data, now, update, change, completePaath, reset,
     access: config.payments ? accessFor(data.trialStart, data.subscribed, now, data.trialSeen) : EVERYTHING_FREE,
-  }, [data, now, update, completePaath, reset]);
+  }, [data, now, update, change, completePaath, reset]);
 
   return value && (
     <ThemeProvider preference={value.data.theme} reducedMotion={reducedMotion}>

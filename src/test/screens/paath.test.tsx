@@ -43,6 +43,24 @@ test('Follow along moves by itself, pauses, and ends at the prayer', async () =>
   expect(screen).toHavePathname('/prayer');
 });
 
+test('Text only and Follow along remember the place, and offer a fresh start', async () => {
+  await openApp('/text');
+  await press('Doha 1 read');
+  expect((await savedData()).text).toMatchObject({ day: today(), read: ['d1'] });
+  await openApp('/text', { text: { day: today(), verse: 0, read: ['d1', 'd2'] } });
+  expect(screen.getByText('2 of 43 verses')).toBeTruthy();
+  await press('Close all flowers');
+  expect((await savedData()).text?.read).toEqual([]);
+
+  await openApp('/home', { follow: { day: today(), line: 10 } });
+  await press('Follow the tanpura. Continue from Chaupai 2');
+  expect(screen.getByText('1:00 of 9:24')).toBeTruthy();
+  await press('Next line');
+  expect((await savedData()).follow?.line).toBe(11);
+  await press('Start from the beginning');
+  expect(screen.getByText('0:00 of 9:24')).toBeTruthy();
+});
+
 test('verses are shown in the chosen script, with Roman below only when asked for', async () => {
   await openApp('/text', { script: 'tamil', showRoman: true });
   expect(screen.getAllByText(/Hanumāna/).length).toBeGreaterThan(0);

@@ -26,6 +26,10 @@ export type AppData = {
   paathCount: number;
   /** Where today's paath was left, as an index into LINES. */
   resume: { day: string; line: number } | null;
+  /** Where Follow along was left today, as an index into LINES. */
+  follow: { day: string; line: number } | null;
+  /** Text only, today: the verse at the top of the screen and the ids of the verses marked as read. */
+  text: { day: string; verse: number; read: string[] } | null;
   understood: string[];
   quizBest: Partial<Record<QuizMode, number>>;
   scale: Scale;
@@ -35,7 +39,7 @@ export type AppData = {
 export const INITIAL: AppData = {
   onboarded: false, name: '', avatar: 'lotus', script: 'devanagari', showRoman: true, textSize: 'standard',
   reminder: { on: false, hour: 6, minute: 0, second: null, days: Array(7).fill(true), tone: 'bell', override: null },
-  trialStart: null, trialSeen: null, subscribed: false, completedDays: [], paathCount: 0, resume: null, understood: [],
+  trialStart: null, trialSeen: null, subscribed: false, completedDays: [], paathCount: 0, resume: null, follow: null, text: null, understood: [],
   quizBest: {}, scale: 'cs', theme: 'system',
 };
 
@@ -56,6 +60,8 @@ export const withPaathDone = (data: AppData, now: Date): AppData => ({
   completedDays: [...new Set([...data.completedDays, dayKey(now)])],
   paathCount: data.paathCount + 1,
   resume: null,
+  follow: null,
+  text: null,
 });
 
 /** Notes the latest moment of a trial, so that turning the clock back gains nothing. */
@@ -78,6 +84,17 @@ export const erased = ({ trialStart, trialSeen, subscribed }: AppData): AppData 
 /** The line to go on from, if today's paath was left partway. */
 export const lineToResume = ({ resume }: Pick<AppData, 'resume'>, now: Date): number =>
   resume?.day === dayKey(now) ? resume.line : 0;
+export const lineToFollow = ({ follow }: Pick<AppData, 'follow'>, now: Date): number =>
+  follow?.day === dayKey(now) ? follow.line : 0;
+const NOTHING_READ: { verse: number; read: string[] } = { verse: 0, read: [] };
+export const textPlace = ({ text }: Pick<AppData, 'text'>, now: Date): { verse: number; read: string[] } =>
+  text?.day === dayKey(now) ? text : NOTHING_READ;
+
+/** Changes part of today's place in Text only, keeping the rest. */
+export const withTextPlace = (data: AppData, change: { verse?: number; read?: string[] }, now: Date): AppData => {
+  const { verse, read } = { ...textPlace(data, now), ...change };
+  return { ...data, text: { day: dayKey(now), verse, read } };
+};
 
 /** Roman is an aid below another script, never below itself. */
 export const showsRoman = ({ showRoman, script }: Pick<AppData, 'showRoman' | 'script'>) => showRoman && script !== 'roman';

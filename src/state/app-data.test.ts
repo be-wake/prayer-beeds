@@ -1,4 +1,4 @@
-import { erased, INITIAL, lineToResume, restore, showsRoman, withPaathDone, withQuizScore, withTrialSeen, withVerseUnderstood } from './app-data';
+import { erased, INITIAL, lineToFollow, lineToResume, textPlace, withTextPlace, restore, showsRoman, withPaathDone, withQuizScore, withTrialSeen, withVerseUnderstood } from './app-data';
 
 const now = new Date(2026, 2, 10, 6);
 
@@ -18,6 +18,17 @@ test('only today’s place is resumed', () => {
   expect(lineToResume({ resume: { day: '2026-03-10', line: 7 } }, now)).toBe(7);
   expect(lineToResume({ resume: { day: '2026-03-09', line: 7 } }, now)).toBe(0);
   expect(lineToResume({ resume: null }, now)).toBe(0);
+});
+
+test('Text only and Follow along are resumed on the same day, until a paath is done', () => {
+  let data = withTextPlace(INITIAL, { read: ['d1'] }, now);
+  data = withTextPlace(data, { verse: 4 }, now);
+  data = { ...data, follow: { day: '2026-03-10', line: 9 } };
+  expect(textPlace(data, now)).toMatchObject({ verse: 4, read: ['d1'] });
+  expect(lineToFollow(data, now)).toBe(9);
+  const tomorrow = new Date(2026, 2, 11, 6);
+  expect([textPlace(data, tomorrow).read, lineToFollow(data, tomorrow)]).toEqual([[], 0]);
+  expect(withPaathDone(data, now)).toMatchObject({ follow: null, text: null });
 });
 
 test('the latest moment of a trial only moves forward', () => {

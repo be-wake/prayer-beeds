@@ -4,7 +4,7 @@ import { sceneArt } from '../../content/art';
 import { LINES, VERSES, verseName } from '../../content/chalisa';
 import { dayKey } from '../../lib/dates';
 import { devanagariNumber } from '../../lib/labels';
-import { lineToResume } from '../../state/app-data';
+import { lineToFollow, lineToResume, textPlace } from '../../state/app-data';
 import { useApp } from '../../state/app-state';
 import { art } from '../../theme/tokens';
 import { Lotus } from '../flowers';
@@ -17,6 +17,8 @@ export function TodaysPaath() {
   const { data, now } = useApp();
   const router = useRouter();
   const resume = lineToResume(data, now);
+  const text = textPlace(data, now);
+  const follow = lineToFollow(data, now);
   const doneToday = data.completedDays.includes(dayKey(now));
   return (
     <>
@@ -25,8 +27,8 @@ export function TodaysPaath() {
           title={resume ? 'Continue your Paath' : doneToday ? 'Read once more' : 'Begin your Paath'}
           detail={resume ? `From ${verseName(VERSES[LINES[resume].verseIndex])}` : doneToday ? 'Today’s paath is done' : 'Your daily paath is waiting'}
           onPress={() => router.push('/reader')} />
-        <PaathCard tone="read" hindi="केवल पाठ" eyebrow="Short on time" gradient={['#A63C17', '#7E2A0E', '#5E1E09']} title="Read the text only" detail="One scroll · about 8 minutes" window={<Manuscript />} onPress={() => router.push('/text')} />
-        <PaathCard tone="listen" hindi="श्रवण" eyebrow="9 min" gradient={['#14716C', '#0B4F4C', '#083937']} title="Follow the tanpura" detail="Line by line, hands free" window={<Waves />} onPress={() => router.push('/follow')} />
+        <PaathCard tone="read" hindi="केवल पाठ" eyebrow="Short on time" gradient={['#A63C17', '#7E2A0E', '#5E1E09']} title="Read the text only" detail={text.verse || text.read.length ? `Continue from ${verseName(VERSES[text.verse])}` : 'One scroll · about 8 minutes'} window={<Manuscript />} onPress={() => router.push('/text')} />
+        <PaathCard tone="listen" hindi="श्रवण" eyebrow="9 min" gradient={['#14716C', '#0B4F4C', '#083937']} title="Follow the tanpura" detail={follow ? `Continue from ${verseName(VERSES[LINES[follow].verseIndex])}` : 'Line by line, hands free'} window={<Waves />} onPress={() => router.push('/follow')} />
       </ScrollView>
       {resume > 0 && <Button kind="text" label="Start from the beginning" style={{ marginTop: 14 }} onPress={() => router.push('/reader?fresh=1')} />}
     </>

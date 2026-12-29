@@ -1,14 +1,17 @@
 import { useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { ChalisaScroll } from '../components/chalisa-scroll';
 import { FlowerProgress } from '../components/flowers';
 import { Header, Screen } from '../components/screen';
 import { TanpuraControls } from '../components/tanpura-controls';
-import { IconButton, Press } from '../components/ui';
+import { Button, IconButton, Press } from '../components/ui';
 import { Icon } from '../components/icon';
 import { LINES } from '../content/chalisa';
+import { dayKey } from '../lib/dates';
 import { clock, FOLLOW_SECONDS } from '../lib/follow';
+import { lineToFollow } from '../state/app-data';
+import { useApp } from '../state/app-state';
 import { useFollowAlong } from '../state/use-follow-along';
 import { useStayAwake } from '../state/use-stay-awake';
 import { useTanpura } from '../state/use-tanpura';
@@ -19,9 +22,17 @@ export default function FollowAlong() {
   const { colors, reducedMotion } = useTheme();
   const router = useRouter();
   const tanpura = useTanpura();
-  const { second, index, playing, ended, setPlaying, goTo } = useFollowAlong();
+  const { data, update } = useApp();
+  const [start] = useState(() => lineToFollow(data, new Date()));
+  const { second, index, playing, ended, setPlaying, goTo } = useFollowAlong(start);
   useStayAwake(playing && !ended);
 
+  const saved = useRef(start);
+  useEffect(() => {
+    if (saved.current === index) return;
+    saved.current = index;
+    update({ follow: { day: dayKey(new Date()), line: index } });
+  }, [index, update]);
   useEffect(() => { if (ended) router.replace('/prayer'); }, [ended, router]);
 
   const toggle = () => {
@@ -41,6 +52,7 @@ export default function FollowAlong() {
   return (
     <Screen scroll={false} footer={controls} header={<Header title="Follow along" hindi="श्रवण" detail={`${clock(second)} of ${clock(FOLLOW_SECONDS)}`} right={<TanpuraControls tanpura={tanpura} />} />}>
       <View style={{ paddingHorizontal: 12, paddingVertical: 12 }}><FlowerProgress reached={LINES[index].verseIndex + 1} /></View>
+      {index > 0 && !playing && <Button kind="text" size="medium" label="Start from the beginning" onPress={() => goTo(0)} />}
       <ChalisaScroll index={index} animated={!reducedMotion} bottom={0} onMove={goTo} />
     </Screen>
   );
