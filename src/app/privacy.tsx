@@ -18,7 +18,7 @@ const PARTS: { title: string; body: string }[] = [
 export default function Privacy() {
   const { colors } = useTheme();
   return (
-    <Screen header={<Header title="Privacy policy" hindi="गोपनीयता" />}>
+    <Screen header={<Header title="Privacy policy" />}>
       <T kind="lead" color={colors.muted} style={{ marginTop: 20 }}>Your paath is between you and Hanuman.</T>
       <T color={colors.body} style={{ marginTop: 8 }}>This is the privacy policy of the Hanuman Chalisa app. It was last changed on 28 December 2026.</T>
       {PARTS.map(({ title, body }) => (

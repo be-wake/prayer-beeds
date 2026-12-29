@@ -22,7 +22,7 @@ export default function Done() {
     <Screen scroll={false} contentStyle={{ justifyContent: 'center', paddingHorizontal: 20 }} footer={<Button label="Return home" onPress={() => router.dismissTo('/home')} />}>
       <View style={{ alignItems: 'center' }}>
         <Lotus size={120} />
-        <T kind="hindi" style={{ fontSize: 24, lineHeight: 36, marginTop: 12 }}>जय श्री राम</T>
+        <T kind="section" color={colors.actionText} style={{ marginTop: 12 }}>Jai Shri Ram</T>
         <T kind="h1" center>Your paath is complete</T>
         <T kind="lead" center color={colors.muted} style={{ marginTop: 6, marginBottom: 24 }}>
           {streak > 1 ? `${streak} days in a row with Hanuman.` : 'A lotus has opened for today.'}

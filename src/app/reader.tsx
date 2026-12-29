@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { ArtFrame } from '../components/art-frame';
 import { ChalisaScroll } from '../components/chalisa-scroll';
@@ -15,12 +15,17 @@ import { linePlace, LINES, VERSES, verseName, type Line } from '../content/chali
 import { dayKey } from '../lib/dates';
 import { lineToResume } from '../state/app-data';
 import { useApp } from '../state/app-state';
+import { useBackCloses } from '../state/use-back-closes';
 import { useLinePager } from '../state/use-line-pager';
+import { prayerAfter, usePaathEnd } from '../state/use-paath-end';
+import { useStayAwakeReading } from '../state/use-stay-awake';
 import { useTanpura } from '../state/use-tanpura';
 import { useTheme } from '../theme/theme';
 import { MAX_WIDTH } from '../theme/tokens';
 
 const GAP = 12;
+/** The picture's share of the screen height. The verses get the rest. */
+const ART_SHARE = 0.24;
 
 const Page = memo(function Page({ line, index, size }: { line: Line; index: number; size: number }) {
   const verse = VERSES[line.verseIndex];
@@ -39,7 +44,7 @@ export default function Reader() {
   const tanpura = useTanpura();
   const window = useWindowDimensions();
   const width = Math.min(window.width, MAX_WIDTH);
-  const size = Math.round(Math.min(310, width - 80, window.height * 0.37));
+  const size = Math.round(Math.min(240, width - 80, window.height * ART_SHARE));
   const step = size + GAP;
 
   const [start] = useState(() => (fresh ? 0 : lineToResume(data, new Date())));
@@ -47,6 +52,12 @@ export default function Reader() {
   const { verseIndex, lineIndex } = LINES[index];
   const verse = VERSES[verseIndex];
   const last = index === LINES.length - 1;
+  useStayAwakeReading(index);
+  // Someone brought back to the very last line has nothing left to read; the usual time applies to them.
+  const counted = usePaathEnd({ atEnd: last, continued: start > 0 && start < LINES.length - 1 });
+  const [meaning, setMeaning] = useState(false);
+  const closeMeaning = useCallback(() => setMeaning(false), []);
+  useBackCloses(meaning, closeMeaning);
 
   // A light tick on each page turn, and remember the place for today.
   const seen = useRef(index);
@@ -54,14 +65,15 @@ export default function Reader() {
     if (seen.current === index) return;
     seen.current = index;
     if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+    if (counted) return; // this paath is done; there is no place to keep
     const timer = setTimeout(() => update({ resume: { day: dayKey(new Date()), line: index } }), 250);
     return () => clearTimeout(timer);
-  }, [index, update]);
+  }, [index, update, counted]);
 
   return (
-    <Screen scroll={false} header={<Header title={verseName(verse)} detail={linePlace(verse, lineIndex)} right={<TanpuraControls tanpura={tanpura} />} />}>
+    <Screen scroll={false} header={<Header onBack={meaning ? closeMeaning : undefined} title={verseName(verse)} detail={linePlace(verse, lineIndex)} right={<TanpuraControls tanpura={tanpura} />} />}>
       <View style={{ paddingHorizontal: 12, paddingVertical: 12 }}><FlowerProgress reached={verseIndex + 1} /></View>
-      <FlatList
+      <FlatList testID="pictures"
         key={listKey} {...listProps} data={LINES} horizontal showsHorizontalScrollIndicator={false}
         keyExtractor={(_, i) => String(i)}
         renderItem={({ item, index: i }) => <Page line={item} index={i} size={size} />}
@@ -75,12 +87,12 @@ export default function Reader() {
         <IconButton icon="back" kind="outline" label="Previous line" disabled={index === 0} onPress={() => go(index - 1)} />
         <T kind="strong" color={colors.tealText} style={{ fontSize: 13 }}>{`Verse ${verseIndex + 1} of ${VERSES.length}`}</T>
         {last
-          ? <Button size="medium" label="Offer your prayer" onPress={() => router.replace('/prayer')} />
+          ? <Button size="medium" label="Offer your prayer" onPress={() => router.replace(prayerAfter('reader', counted))} />
           : <IconButton icon="forward" kind="go" label="Next line" onPress={() => go(index + 1)} />}
       </View>
       <ChalisaScroll index={index} animated={!reducedMotion} bottom={DRAWER_PEEK} onMove={jump} />
       <View style={styles.drawerLayer}>
-        <MeaningDrawer verse={verse} height={Math.round(window.height * 0.66)} />
+        <MeaningDrawer open={meaning} onOpen={setMeaning} verse={verse} height={Math.round(window.height * 0.66)} />
       </View>
     </Screen>
   );

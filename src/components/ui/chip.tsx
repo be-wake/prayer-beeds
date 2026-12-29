@@ -8,7 +8,7 @@ export function Chip({ label, name, selected, onPress, style }: { label: string;
   const { colors } = useTheme();
   return (
     <Press onPress={onPress} aria-pressed={selected} aria-label={name ?? label} hitSlop={2}
-      style={[{ minWidth: 44, height: 40, paddingHorizontal: 12, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: selected ? colors.action : colors.gold, backgroundColor: selected ? colors.action : colors.card }, style]}>
+      style={[{ minWidth: 44, minHeight: 40, paddingVertical: 6, paddingHorizontal: 12, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: selected ? colors.action : colors.gold, backgroundColor: selected ? colors.action : colors.card }, style]}>
       <T kind="strong" color={selected ? '#FFFFFF' : colors.ink} style={{ fontSize: 14 }}>{label}</T>
     </Press>
   );

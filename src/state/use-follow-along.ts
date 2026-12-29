@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { FOLLOW_SECONDS, lineAt, secondOf } from '../lib/follow';
 
-/** Moves through the lines by itself while playing, at a steady chanting pace. */
-export function useFollowAlong() {
-  const [second, setSecond] = useState(0);
+/** Moves through the lines by itself while playing, at a steady chanting pace. `start` is the line to begin from. */
+export function useFollowAlong(start = 0) {
+  const [second, setSecond] = useState(() => secondOf(start));
   const [playing, setPlaying] = useState(false);
   const ended = second >= FOLLOW_SECONDS;
 

@@ -9,17 +9,17 @@ afterEach(() => { config.supportEmail = null; });
 
 test('home counts every paath and shows the milestone ahead', async () => {
   await openApp('/home', { paathCount: 14 });
-  expect(screen.getByText('paaths so far')).toBeTruthy();
-  expect(screen.getByText('7 to go')).toBeTruthy();
-  expect(screen.getByText('पाठ १५')).toBeTruthy();
+  expect(screen.getByText('14 paaths so far')).toBeTruthy();
+  expect(screen.getByText('7 to go to 21')).toBeTruthy();
+  expect(screen.getByText('Paath 15')).toBeTruthy();
 });
 
 test('the seventh paath is marked as a milestone, the eighth is not', async () => {
-  await openApp('/prayer', { paathCount: 6 });
-  await press('Mark this paath complete');
+  await openApp('/prayer?from=text', { paathCount: 6 });
+  await press('Finish');
   expect(screen.getByText('Seven paaths offered')).toBeTruthy();
-  await openApp('/prayer', { paathCount: 7 });
-  await press('Mark this paath complete');
+  await openApp('/prayer?from=text', { paathCount: 7 });
+  await press('Finish');
   expect(screen.queryByText('Seven paaths offered')).toBeNull();
 });
 
@@ -67,10 +67,12 @@ test('the reminder can be previewed', async () => {
 
 test('feedback is offered only once there is an address, and carries its topic', async () => {
   await openApp('/home');
+  await press('Open menu');
   expect(screen.queryByLabelText('Send feedback')).toBeNull();
   config.supportEmail = 'hello@example.com';
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   await openApp('/home');
+  await press('Open menu');
   await press('Send feedback');
   await press('Reading');
   await fireEvent.changeText(screen.getByLabelText('Your message'), 'Lovely');

@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
+import { StyleSheet } from 'react-native';
 import { openApp, savedData } from '../open-app';
 
 const press = async (label: string) => fireEvent.press(screen.getByLabelText(label));
@@ -12,11 +13,20 @@ test('setup from the first screen to home', async () => {
   await press('Continue');
   expect(screen).toHavePathname('/setup/script');
   await press('Tamil');
+  await press('Large');
   await press('Continue');
   expect(screen).toHavePathname('/setup/remind');
   await press('Remind me');
   await waitFor(() => expect(screen).toHavePathname('/home'));
-  expect(await savedData()).toMatchObject({ onboarded: true, name: 'Asha', script: 'tamil', reminder: { on: true } });
+  expect(await savedData()).toMatchObject({ onboarded: true, name: 'Asha', script: 'tamil', textSize: 'large', reminder: { on: true } });
+});
+
+test('a larger text size makes the verses larger', async () => {
+  const size = () => StyleSheet.flatten(screen.getAllByText('जय हनुमान ज्ञान गुन सागर।')[0].props.style).fontSize!;
+  await openApp('/text');
+  const standard = size();
+  await openApp('/text', { textSize: 'largest' });
+  expect(size()).toBeCloseTo(standard * 1.45);
 });
 
 test('a refused permission leaves the reminder off and says where to change it', async () => {

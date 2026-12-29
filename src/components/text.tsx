@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Text, type TextProps, type TextStyle } from 'react-native';
 import { transliterate } from '../lib/transliterate';
+import { textScale } from '../content/text-sizes';
 import { scriptInfo, type ScriptId } from '../content/scripts';
 import { showsRoman } from '../state/app-data';
 import { useApp } from '../state/app-state';
@@ -41,18 +42,26 @@ export function T({ kind = 'body', color, center, lang = kind === 'hindi' ? 'hi'
   );
 }
 
-/** Reader sizes from the Type board: 17 Indic, 16 Urdu with tall leading, 15 Roman. */
-const verseSize = (script: ScriptId) =>
-  script === 'roman' ? [15, 22] : script === 'urdu' ? [16, 36] : [17, 30];
+/** Text that is read at length, such as a meaning. It follows the reader's text size. */
+export function ReadingText({ kind = 'body', style, ...props }: TProps) {
+  const { data } = useApp();
+  const scale = textScale(data.textSize);
+  const { fontSize, lineHeight } = kinds[kind];
+  return <T kind={kind} {...props} style={[{ fontSize: fontSize * scale, lineHeight: lineHeight * scale }, style]} />;
+}
 
-/** A line of the Chalisa (given in Devanagari) set in the chosen script. */
-export function VerseText({ children, script, color, scale = 1, center, style }: {
-  children: string; script?: ScriptId; color?: string; scale?: number; center?: boolean; style?: TextStyle;
+/** Sizes at the standard text size: 20 Indic, 19 Urdu with tall leading, 16 Roman. */
+const verseSize = (script: ScriptId) =>
+  script === 'roman' ? [16, 24] : script === 'urdu' ? [19, 42] : [20, 34];
+
+/** A line of the Chalisa (given in Devanagari) set in the chosen script. `fixed` ignores the reader's text size, for lettering inside art. */
+export function VerseText({ children, script, color, scale = 1, center, fixed, style }: {
+  children: string; script?: ScriptId; color?: string; scale?: number; center?: boolean; fixed?: boolean; style?: TextStyle;
 }) {
   const { data } = useApp();
   const { colors } = useTheme();
   const id = script ?? data.script;
-  const [size, leading] = verseSize(id);
+  const [size, leading] = verseSize(id).map((n) => n * scale * (fixed ? 1 : textScale(data.textSize)));
   useEffect(() => requestScriptFont(id), [id]);
   const text = useMemo(() => transliterate(children, id), [children, id]);
   return (
@@ -60,7 +69,7 @@ export function VerseText({ children, script, color, scale = 1, center, style }:
       {...spoken(scriptInfo(id).lang)}
       style={[
         {
-          fontFamily: scriptFont[id], fontSize: size * scale, lineHeight: leading * scale, color: color ?? colors.ink,
+          fontFamily: scriptFont[id], fontSize: size, lineHeight: leading, color: color ?? colors.ink,
           letterSpacing: 0, writingDirection: id === 'urdu' ? 'rtl' : 'ltr',
           textAlign: center ? 'center' : id === 'urdu' ? 'right' : 'left',
         },

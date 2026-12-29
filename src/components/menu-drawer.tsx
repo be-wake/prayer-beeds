@@ -52,7 +52,7 @@ export function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             <Row icon="person" title="Profile" onPress={() => go('/profile')} />
             <Row icon="share" title="Share the app" onPress={share} />
             {storeUrl && <Row icon="star" title="Rate us" onPress={() => Linking.openURL(storeUrl)} />}
-            {config.supportEmail && <Row icon="message" title="Give feedback" onPress={() => go('/feedback')} />}
+            {config.supportEmail && <Row icon="message" title="Send feedback" onPress={() => go('/feedback')} />}
             <Row icon="settings" title="Settings" onPress={() => go('/settings')} />
           </ScrollView>
         </Animated.View>

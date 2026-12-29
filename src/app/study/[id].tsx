@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { ArtFrame } from '../../components/art-frame';
 import { Locked } from '../../components/locked';
 import { Header, Screen } from '../../components/screen';
-import { RomanAid, T, VerseText } from '../../components/text';
+import { ReadingText, RomanAid, VerseText } from '../../components/text';
 import { Button, ListCard, Row, SectionHeader } from '../../components/ui';
 import { VerseLines } from '../../components/verse-lines';
 import { verseArt } from '../../content/art';
@@ -34,9 +34,9 @@ export default function StudyVerse() {
       : <Button kind="learning" label="Understood" onPress={() => { update((d) => withVerseUnderstood(d, verse.id)); move(); }} />}>
       <View style={{ alignItems: 'center', marginVertical: 16 }}><ArtFrame source={verseArt[`${verse.id}-1`]} label={verseName(verse)} size={210} caption={verseName(verse)} /></View>
       <VerseLines verse={verse} />
-      <SectionHeader title="Meaning" hindi="अर्थ" />
-      <T kind="lead" color={colors.body}>{verse.meaning}</T>
-      <SectionHeader title="Word by word" hindi="शब्दार्थ" />
+      <SectionHeader title="Meaning" />
+      <ReadingText kind="lead" color={colors.body}>{verse.meaning}</ReadingText>
+      <SectionHeader title="Word by word" />
       <ListCard>
         {verse.words.map((w, i) => (
           <View key={w.word} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, borderTopWidth: i ? 1 : 0, borderTopColor: colors.divider }}>
@@ -44,14 +44,14 @@ export default function StudyVerse() {
               <VerseText color={colors.actionText}>{w.word}</VerseText>
               <RomanAid scale={13 / 15} color={colors.caption}>{w.word}</RomanAid>
             </View>
-            <T style={{ flex: 1 }}>{w.meaning}</T>
+            <ReadingText style={{ flex: 1 }}>{w.meaning}</ReadingText>
           </View>
         ))}
       </ListCard>
-      {verse.note && (<><SectionHeader title="The story" hindi="कथा" /><T color={colors.body}>{verse.note}</T></>)}
+      {verse.note && (<><SectionHeader title="The story" /><ReadingText color={colors.body}>{verse.note}</ReadingText></>)}
       {people.length > 0 && (
         <>
-          <SectionHeader title="Who is named here" hindi="पात्र" />
+          <SectionHeader title="Who is named here" />
           <ListCard>
             {people.map((c, i) => <Row key={c.id} first={i === 0} title={c.name} detail={c.role} onPress={() => router.push(`/glossary/${c.id}`)} />)}
           </ListCard>

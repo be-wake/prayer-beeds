@@ -2,7 +2,7 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { Arch } from '../../components/art-frame';
 import { Header, Screen } from '../../components/screen';
-import { T, VerseText } from '../../components/text';
+import { ReadingText, T, VerseText } from '../../components/text';
 import { Card, IconButton } from '../../components/ui';
 import { portraitArt } from '../../content/art';
 import { verseById, verseName } from '../../content/chalisa';
@@ -20,7 +20,7 @@ export default function CharacterProfile() {
   const c = CHARACTERS[index];
   const go = (to: number) => router.replace(`/glossary/${CHARACTERS[to].id}`);
   return (
-    <Screen key={c.id} header={<Header title="Glossary" hindi="शब्दकोश" detail={`${index + 1} of ${CHARACTERS.length}`} />}>
+    <Screen key={c.id} header={<Header title="Glossary" detail={`${index + 1} of ${CHARACTERS.length}`} />}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18 }}>
         <IconButton icon="back" kind="outline" label="Previous character" disabled={index === 0} onPress={() => go(index - 1)} />
         <Arch source={portraitArt[c.id]} label={c.name} width={200} height={230} />
@@ -29,7 +29,7 @@ export default function CharacterProfile() {
       <T kind="hindi" center style={{ marginTop: 16 }}>{c.native}</T>
       <T kind="h2" center>{c.name}</T>
       <T kind="small" center>{c.role}</T>
-      <T color={colors.body} style={{ marginVertical: 18 }}>{c.about}</T>
+      <ReadingText color={colors.body} style={{ marginVertical: 18 }}>{c.about}</ReadingText>
       <Card style={{ gap: 12 }}>
         <T kind="label" color={colors.tealText}>Called in the Chalisa</T>
         {c.calledAs.map((n, i) => {

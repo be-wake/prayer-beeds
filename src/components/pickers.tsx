@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { verseById } from '../content/chalisa';
 import { READY_LANGUAGES, SCRIPTS, type ScriptId } from '../content/scripts';
+import { TEXT_SIZES, type TextSize } from '../content/text-sizes';
 import { clockLabel, setHalf, stepHour, stepMinute, type Time } from '../lib/dates';
 import { rhythmLabel, type Reminder } from '../lib/reminders';
 import { showsRoman } from '../state/app-data';
@@ -52,6 +53,22 @@ export function ScriptPicker({ script, showRoman, onChange }: {
   );
 }
 
+/** Three sizes, each shown with a letter of that size. */
+export function TextSizePicker({ value, onChange }: { value: TextSize; onChange: (size: TextSize) => void }) {
+  const { colors } = useTheme();
+  return (
+    <View role="radiogroup" aria-label="Text size" style={{ flexDirection: 'row', gap: 10 }}>
+      {TEXT_SIZES.map(({ id, label, scale }) => (
+        <Choice key={id} label={label} selected={id === value} onPress={() => onChange(id)}
+          style={{ flex: 1, minHeight: 84, paddingVertical: 10, alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
+          <T kind="hindi" color={colors.actionText} style={{ fontSize: 24 * scale, lineHeight: 34 * scale }}>अ</T>
+          <T kind="strong" center>{label}</T>
+        </Choice>
+      ))}
+    </View>
+  );
+}
+
 export function LanguageList() {
   return (
     <ListCard>
@@ -99,7 +116,7 @@ export function DayPicker({ days, onChange }: { days: boolean[]; onChange: (days
         <View key={d} style={{ flex: 1 }}>
           <Press role="checkbox" aria-checked={days[d]} aria-label={names[d]} hitSlop={3}
             onPress={() => onChange(days.map((on, i) => (i === d ? !on : on)))}
-            style={{ height: 40, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', borderWidth: 1, backgroundColor: days[d] ? colors.action : colors.card, borderColor: days[d] ? colors.action : colors.gold }}>
+            style={{ minHeight: 40, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', borderWidth: 1, backgroundColor: days[d] ? colors.action : colors.card, borderColor: days[d] ? colors.action : colors.gold }}>
             <T kind="strong" color={days[d] ? '#FFFFFF' : undefined}>{names[d][0]}</T>
           </Press>
         </View>
@@ -114,7 +131,7 @@ export function RhythmPicker({ reminder, onChange }: { reminder: Reminder; onCha
   const { hour, minute, second } = reminder;
   return (
     <Card style={{ gap: 14 }}>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Chip label="Once a day" selected={!second} onPress={() => onChange({ second: null })} />
         <Chip label="Twice a day" selected={!!second} onPress={() => second || onChange({ second: { hour: (hour + 12) % 24, minute } })} />
       </View>

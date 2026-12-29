@@ -21,7 +21,7 @@ function Placeholder({ size, caption, verse }: { size: number; caption?: string;
     <View style={{ alignItems: 'center', justifyContent: 'center', width: '88%', height: '88%', borderWidth: 1, borderColor: colors.divider, borderRadius: radius.chip, gap: 6 }}>
       <Lotus size={size * 0.34} />
       {caption && <T kind="title" color={colors.actionText}>{caption}</T>}
-      {verse && <VerseText center color={colors.actionText} scale={size / 190}>{verse}</VerseText>}
+      {verse && <VerseText center fixed color={colors.actionText} scale={size / 225}>{verse}</VerseText>}
     </View>
   );
 }

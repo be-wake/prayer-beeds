@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, type PropsWithChildren, type ReactNode } from 'react';
+import { useEffect, useRef, type ComponentRef, type PropsWithChildren, type ReactNode, type RefAttributes } from 'react';
 import { Animated, ScrollView, Text, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SCRIPTS } from '../content/scripts';
@@ -25,27 +25,24 @@ function RamStrip() {
   );
 }
 
-export function Header({ title, hindi, detail, right, onBack }: { title: string; hindi?: string; detail?: string; right?: ReactNode; onBack?: () => void }) {
+export function Header({ title, detail, right, onBack }: { title: string; detail?: string; right?: ReactNode; onBack?: () => void }) {
   const { colors } = useTheme();
   const router = useRouter();
   const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/home')));
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingHorizontal: 6, backgroundColor: colors.frost, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
-      <View style={{ width: 96, alignItems: 'flex-start' }}><IconButton icon="back" label="Back" onPress={back} /></View>
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: colors.frost, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
+      <View style={{ width: right ? 96 : 50, alignItems: 'flex-start' }}><IconButton icon="back" label="Back" onPress={back} /></View>
       <View style={{ flex: 1, alignItems: 'center' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <T kind="title" numberOfLines={1}>{title}</T>
-          {hindi && <T kind="hindi" style={{ fontSize: 16, lineHeight: 24 }}>{hindi}</T>}
-        </View>
-        {detail && <T kind="small" color={colors.caption} style={{ fontSize: 12, lineHeight: 16 }}>{detail}</T>}
+        <T kind="title" center numberOfLines={2}>{title}</T>
+        {detail && <T kind="small" center color={colors.caption} style={{ fontSize: 12, lineHeight: 16 }}>{detail}</T>}
       </View>
-      <View style={{ width: 96, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' }}>{right}</View>
+      <View style={{ width: right ? 96 : 50, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' }}>{right}</View>
     </View>
   );
 }
 
 export function Screen({ children, header, footer, scroll = true, wide, contentStyle, scrollProps }: PropsWithChildren<{
-  header?: ReactNode; footer?: ReactNode; scroll?: boolean; wide?: boolean; contentStyle?: StyleProp<ViewStyle>; scrollProps?: ScrollViewProps;
+  header?: ReactNode; footer?: ReactNode; scroll?: boolean; wide?: boolean; contentStyle?: StyleProp<ViewStyle>; scrollProps?: ScrollViewProps & RefAttributes<ComponentRef<typeof ScrollView>>;
 }>) {
   const { colors, reducedMotion } = useTheme();
   const insets = useSafeAreaInsets();
