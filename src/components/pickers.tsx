@@ -116,7 +116,7 @@ export function DayPicker({ days, onChange }: { days: boolean[]; onChange: (days
         <View key={d} style={{ flex: 1 }}>
           <Press role="checkbox" aria-checked={days[d]} aria-label={names[d]} hitSlop={3}
             onPress={() => onChange(days.map((on, i) => (i === d ? !on : on)))}
-            style={{ height: 40, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', borderWidth: 1, backgroundColor: days[d] ? colors.action : colors.card, borderColor: days[d] ? colors.action : colors.gold }}>
+            style={{ minHeight: 40, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', borderWidth: 1, backgroundColor: days[d] ? colors.action : colors.card, borderColor: days[d] ? colors.action : colors.gold }}>
             <T kind="strong" color={days[d] ? '#FFFFFF' : undefined}>{names[d][0]}</T>
           </Press>
         </View>
@@ -131,7 +131,7 @@ export function RhythmPicker({ reminder, onChange }: { reminder: Reminder; onCha
   const { hour, minute, second } = reminder;
   return (
     <Card style={{ gap: 14 }}>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Chip label="Once a day" selected={!second} onPress={() => onChange({ second: null })} />
         <Chip label="Twice a day" selected={!!second} onPress={() => second || onChange({ second: { hour: (hour + 12) % 24, minute } })} />
       </View>

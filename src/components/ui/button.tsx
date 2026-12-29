@@ -29,7 +29,8 @@ export function Button({ label, kind = 'primary', size = 'large', disabled, load
       onPressOut={() => setPressed(false)}
       style={[
         {
-          height: { large: 54, medium: 44, small: 36 }[size], borderRadius: radius.button, backgroundColor: fill,
+          // A least height, so that large phone text is never cut off.
+          minHeight: { large: 54, medium: 44, small: 36 }[size], paddingVertical: 6, borderRadius: radius.button, backgroundColor: fill,
           borderWidth: kind === 'secondary' ? 1 : 0, borderColor: colors.gold,
           alignItems: 'center', justifyContent: 'center', paddingHorizontal: size === 'large' ? 20 : 14,
           opacity: disabled ? 0.42 : 1,
@@ -38,7 +39,7 @@ export function Button({ label, kind = 'primary', size = 'large', disabled, load
       ]}
     >
       {loading ? <ActivityIndicator color={ink} /> : (
-        <T kind="button" color={ink} style={size !== 'large' && { fontSize: size === 'medium' ? 14 : 13 }}>{label}</T>
+        <T kind="button" center color={ink} style={size !== 'large' && { fontSize: size === 'medium' ? 14 : 13 }}>{label}</T>
       )}
     </Press>
   );

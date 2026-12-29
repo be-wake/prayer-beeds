@@ -30,16 +30,16 @@ export function Header({ title, hindi, detail, right, onBack }: { title: string;
   const router = useRouter();
   const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/home')));
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingHorizontal: 6, backgroundColor: colors.frost, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
-      <View style={{ width: 96, alignItems: 'flex-start' }}><IconButton icon="back" label="Back" onPress={back} /></View>
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: colors.frost, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
+      <View style={{ width: right ? 96 : 50, alignItems: 'flex-start' }}><IconButton icon="back" label="Back" onPress={back} /></View>
       <View style={{ flex: 1, alignItems: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <T kind="title" numberOfLines={1}>{title}</T>
+          <T kind="title" center numberOfLines={2}>{title}</T>
           {hindi && <T kind="hindi" style={{ fontSize: 16, lineHeight: 24 }}>{hindi}</T>}
         </View>
-        {detail && <T kind="small" color={colors.caption} style={{ fontSize: 12, lineHeight: 16 }}>{detail}</T>}
+        {detail && <T kind="small" center color={colors.caption} style={{ fontSize: 12, lineHeight: 16 }}>{detail}</T>}
       </View>
-      <View style={{ width: 96, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' }}>{right}</View>
+      <View style={{ width: right ? 96 : 50, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' }}>{right}</View>
     </View>
   );
 }

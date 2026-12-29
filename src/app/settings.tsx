@@ -47,7 +47,7 @@ export default function Settings() {
         </>
       )}
       <SectionHeader title="Appearance" hindi="रूप" />
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {(['system', 'light', 'dark'] as const).map((t) => (
           <Chip key={t} label={{ system: 'Match phone', light: 'Light', dark: 'Dark' }[t]} selected={data.theme === t} onPress={() => update({ theme: t })} />
         ))}

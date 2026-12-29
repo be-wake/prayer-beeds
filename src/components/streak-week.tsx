@@ -22,7 +22,7 @@ export function StreakWeek() {
         {week(data.completedDays, now).map((d) => (
           <View key={d.key} role="img" aria-label={`${d.today ? 'Today' : d.key}, ${d.done ? 'read' : 'not yet'}`} style={{ alignItems: 'center', gap: 2, width: 38 }}>
             <View style={{ height: 34, justifyContent: 'center' }}>{d.done ? <Lotus /> : <Bud today={d.today} />}</View>
-            <T kind={d.today ? 'strong' : 'small'} color={d.today ? colors.sindoor : colors.caption} style={{ fontSize: 11, lineHeight: 14 }}>{d.today ? 'Today' : d.label}</T>
+            <T kind={d.today ? 'strong' : 'small'} maxFontSizeMultiplier={1.5} color={d.today ? colors.sindoor : colors.caption} style={{ fontSize: 11, lineHeight: 14 }}>{d.today ? 'Today' : d.label}</T>
           </View>
         ))}
       </View>

@@ -19,7 +19,7 @@ export function PaathCard({ hindi, eyebrow, title, detail, tone, badge, source, 
   const { colors } = useTheme();
   const accent = tone === 'read' ? colors.actionText : colors.tealText;
   return (
-    <Press onPress={onPress} aria-label={`${title}. ${detail}`} style={[{ width: PAATH_CARD_WIDTH, height: 336, padding: 10, borderRadius: radius.card, backgroundColor: colors.card, justifyContent: 'space-between' }, shadow.card]}>
+    <Press onPress={onPress} aria-label={`${title}. ${detail}`} style={[{ width: PAATH_CARD_WIDTH, minHeight: 336, padding: 10, gap: 8, borderRadius: radius.card, backgroundColor: colors.card, justifyContent: 'space-between' }, shadow.card]}>
       <Arch source={source} drift={drift} width={256} height={212}>
         <LinearGradient colors={gradient} style={{ position: 'absolute', inset: 0 }} />
         <View>{window}</View>
@@ -36,7 +36,7 @@ export function PaathCard({ hindi, eyebrow, title, detail, tone, badge, source, 
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 8, paddingHorizontal: 4, paddingBottom: 2 }}>
         <View style={{ flex: 1 }}>
-          <T kind="section" style={{ lineHeight: 25, letterSpacing: -0.24 }} numberOfLines={1} adjustsFontSizeToFit>{title}</T>
+          <T kind="section" style={{ letterSpacing: -0.24 }}>{title}</T>
           <T kind="small">{detail}</T>
         </View>
         <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: tone === 'read' ? colors.action : colors.teal, alignItems: 'center', justifyContent: 'center' }}>
