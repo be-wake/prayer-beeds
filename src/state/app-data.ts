@@ -64,6 +64,11 @@ export const withPaathDone = (data: AppData, now: Date): AppData => ({
   text: null,
 });
 
+/** Takes back the paath that was just counted: `before` is the data as it was then. */
+export const withPaathUndone = (data: AppData, { completedDays, paathCount, resume, follow, text }: AppData): AppData => ({
+  ...data, completedDays, paathCount, resume, follow, text,
+});
+
 /** Notes the latest moment of a trial, so that turning the clock back gains nothing. */
 export function withTrialSeen(data: AppData, now: Date): AppData {
   if (!data.trialStart || (data.trialSeen && new Date(data.trialSeen) >= now)) return data;

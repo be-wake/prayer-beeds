@@ -9,6 +9,7 @@ import { Button, Card, Press, ProgressBar } from '../components/ui';
 import { recitedLines, VERSES, verseName } from '../content/chalisa';
 import { textPlace, withTextPlace } from '../state/app-data';
 import { useApp } from '../state/app-state';
+import { prayerAfter, usePaathEnd } from '../state/use-paath-end';
 import { useStayAwakeReading } from '../state/use-stay-awake';
 import { useTextPlace } from '../state/use-text-place';
 import { useTanpura } from '../state/use-tanpura';
@@ -24,15 +25,21 @@ export default function TextPaath() {
   const { read } = textPlace(data, now);
   const [start] = useState(() => textPlace(data, now).verse);
   const [place, setPlace] = useState(start);
+  const [atBottom, setAtBottom] = useState(false);
+  const counted = usePaathEnd({ atEnd: atBottom || read.length === VERSES.length, continued: start > 0 });
   const { scrollProps, onCardLayout, onVerseLayout } = useTextPlace({
     start,
-    onRest: (verse) => { setPlace(verse); change((d) => withTextPlace(d, { verse }, new Date())); },
+    onRest: (verse) => {
+      setPlace(verse);
+      if (!counted) change((d) => withTextPlace(d, { verse }, new Date())); // once done, there is no place to keep
+    },
+    onBottom: setAtBottom,
   });
   useStayAwakeReading(`${place} ${read.length}`);
   const setRead = (ids: string[]) => change((d) => withTextPlace(d, { read: ids }, new Date()));
   const mark = (id: string) => setRead(read.includes(id) ? read.filter((r) => r !== id) : [...read, id]);
   return (
-    <Screen scrollProps={scrollProps} footer={<Button label="Offer your prayer" onPress={() => router.replace('/prayer')} />} header={<><Header title="Text only" hindi="केवल पाठ" detail={read.length ? `${read.length} of ${VERSES.length} verses` : 'About 8 minutes'} right={<TanpuraControls tanpura={tanpura} />} /><ProgressBar label="Verses read" value={read.length / VERSES.length} /></>}>
+    <Screen scrollProps={scrollProps} footer={<Button label="Offer your prayer" onPress={() => router.replace(prayerAfter('text', counted))} />} header={<><Header title="Text only" hindi="केवल पाठ" detail={read.length ? `${read.length} of ${VERSES.length} verses` : 'About 8 minutes'} right={<TanpuraControls tanpura={tanpura} />} /><ProgressBar label="Verses read" value={read.length / VERSES.length} /></>}>
       <T center kind="hindi" style={{ marginTop: 18, marginBottom: 10 }}>॥ श्री ॥</T>
       <T kind="small" center style={{ marginBottom: 12 }}>Tap a flower as you finish each verse</T>
       {read.length > 0 && <Button kind="text" size="small" label="Close all flowers" style={{ marginBottom: 8 }} onPress={() => setRead([])} />}

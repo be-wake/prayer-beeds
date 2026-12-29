@@ -15,11 +15,11 @@ test('home counts every paath and shows the milestone ahead', async () => {
 });
 
 test('the seventh paath is marked as a milestone, the eighth is not', async () => {
-  await openApp('/prayer', { paathCount: 6 });
-  await press('Mark this paath complete');
+  await openApp('/prayer?from=text', { paathCount: 6 });
+  await press('Finish');
   expect(screen.getByText('Seven paaths offered')).toBeTruthy();
-  await openApp('/prayer', { paathCount: 7 });
-  await press('Mark this paath complete');
+  await openApp('/prayer?from=text', { paathCount: 7 });
+  await press('Finish');
   expect(screen.queryByText('Seven paaths offered')).toBeNull();
 });
 

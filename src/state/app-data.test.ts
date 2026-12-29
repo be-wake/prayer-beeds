@@ -1,4 +1,4 @@
-import { erased, INITIAL, lineToFollow, lineToResume, textPlace, withTextPlace, restore, showsRoman, withPaathDone, withQuizScore, withTrialSeen, withVerseUnderstood } from './app-data';
+import { erased, INITIAL, lineToFollow, lineToResume, textPlace, withTextPlace, restore, showsRoman, withPaathDone, withPaathUndone, withQuizScore, withTrialSeen, withVerseUnderstood } from './app-data';
 
 const now = new Date(2026, 2, 10, 6);
 
@@ -12,6 +12,12 @@ test('a second paath on the same day counts, but the day is kept once', () => {
   const once = withPaathDone({ ...INITIAL, resume: { day: '2026-03-10', line: 9 } }, now);
   expect(once).toMatchObject({ completedDays: ['2026-03-10'], paathCount: 1, resume: null });
   expect(withPaathDone(once, now)).toMatchObject({ completedDays: ['2026-03-10'], paathCount: 2 });
+});
+
+test('a paath counted too early can be taken back', () => {
+  const before = { ...INITIAL, completedDays: ['2026-03-09'], paathCount: 4, resume: { day: '2026-03-10', line: 9 } };
+  const later = { ...withPaathDone(before, now), name: 'Asha' };
+  expect(withPaathUndone(later, before)).toEqual({ ...before, name: 'Asha' });
 });
 
 test('only today’s place is resumed', () => {

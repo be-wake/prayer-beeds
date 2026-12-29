@@ -6,7 +6,7 @@ import { accessFor, EVERYTHING_FREE, type Access } from '../lib/access';
 import { scheduleReminders } from '../lib/notifications';
 import { clearCopies, loadSaved } from '../lib/saved';
 import { ThemeProvider, useReducedMotionSetting } from '../theme/theme';
-import { erased, restore, withPaathDone, withTrialSeen, type AppData } from './app-data';
+import { erased, restore, withPaathDone, withPaathUndone, withTrialSeen, type AppData } from './app-data';
 
 export const STORAGE_KEY = 'hanuman-chalisa/v1';
 
@@ -19,6 +19,8 @@ type Value = {
   /** Applies one of the rules in app-data. */
   change: (rule: (data: AppData) => AppData) => void;
   completePaath: () => void;
+  /** Takes back the last completePaath, for someone who had not finished. */
+  undoPaath: () => void;
   reset: () => void;
 };
 const Context = createContext<Value | null>(null);
@@ -29,6 +31,7 @@ export function AppProvider({ children }: PropsWithChildren) {
   const [now, setNow] = useState(() => new Date());
   const reducedMotion = useReducedMotionSetting();
   const canSave = useRef(true);
+  const beforePaath = useRef<AppData | null>(null);
 
   useEffect(() => {
     loadSaved(AsyncStorage, STORAGE_KEY).then((saved) => {
@@ -60,7 +63,16 @@ export function AppProvider({ children }: PropsWithChildren) {
   const completePaath = useCallback(() => {
     const today = new Date();
     setNow(today);
-    setData((d) => d && withPaathDone(d, today));
+    setData((d) => {
+      if (!d) return d;
+      beforePaath.current = d;
+      return withPaathDone(d, today);
+    });
+  }, []);
+  const undoPaath = useCallback(() => {
+    const before = beforePaath.current;
+    beforePaath.current = null;
+    if (before) setData((d) => d && withPaathUndone(d, before));
   }, []);
   const reset = useCallback(() => {
     canSave.current = true;
@@ -69,9 +81,9 @@ export function AppProvider({ children }: PropsWithChildren) {
   }, []);
 
   const value = useMemo<Value | null>(() => data && {
-    data, now, update, change, completePaath, reset,
+    data, now, update, change, completePaath, undoPaath, reset,
     access: config.payments ? accessFor(data.trialStart, data.subscribed, now, data.trialSeen) : EVERYTHING_FREE,
-  }, [data, now, update, change, completePaath, reset]);
+  }, [data, now, update, change, completePaath, undoPaath, reset]);
 
   return value && (
     <ThemeProvider preference={value.data.theme} reducedMotion={reducedMotion}>

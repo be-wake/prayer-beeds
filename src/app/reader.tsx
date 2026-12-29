@@ -17,6 +17,7 @@ import { lineToResume } from '../state/app-data';
 import { useApp } from '../state/app-state';
 import { useBackCloses } from '../state/use-back-closes';
 import { useLinePager } from '../state/use-line-pager';
+import { prayerAfter, usePaathEnd } from '../state/use-paath-end';
 import { useStayAwakeReading } from '../state/use-stay-awake';
 import { useTanpura } from '../state/use-tanpura';
 import { useTheme } from '../theme/theme';
@@ -52,6 +53,8 @@ export default function Reader() {
   const verse = VERSES[verseIndex];
   const last = index === LINES.length - 1;
   useStayAwakeReading(index);
+  // Someone brought back to the very last line has nothing left to read; the usual time applies to them.
+  const counted = usePaathEnd({ atEnd: last, continued: start > 0 && start < LINES.length - 1 });
   const [meaning, setMeaning] = useState(false);
   const closeMeaning = useCallback(() => setMeaning(false), []);
   useBackCloses(meaning, closeMeaning);
@@ -62,14 +65,15 @@ export default function Reader() {
     if (seen.current === index) return;
     seen.current = index;
     if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+    if (counted) return; // this paath is done; there is no place to keep
     const timer = setTimeout(() => update({ resume: { day: dayKey(new Date()), line: index } }), 250);
     return () => clearTimeout(timer);
-  }, [index, update]);
+  }, [index, update, counted]);
 
   return (
     <Screen scroll={false} header={<Header onBack={meaning ? closeMeaning : undefined} title={verseName(verse)} detail={linePlace(verse, lineIndex)} right={<TanpuraControls tanpura={tanpura} />} />}>
       <View style={{ paddingHorizontal: 12, paddingVertical: 12 }}><FlowerProgress reached={verseIndex + 1} /></View>
-      <FlatList
+      <FlatList testID="pictures"
         key={listKey} {...listProps} data={LINES} horizontal showsHorizontalScrollIndicator={false}
         keyExtractor={(_, i) => String(i)}
         renderItem={({ item, index: i }) => <Page line={item} index={i} size={size} />}
@@ -83,7 +87,7 @@ export default function Reader() {
         <IconButton icon="back" kind="outline" label="Previous line" disabled={index === 0} onPress={() => go(index - 1)} />
         <T kind="strong" color={colors.tealText} style={{ fontSize: 13 }}>{`Verse ${verseIndex + 1} of ${VERSES.length}`}</T>
         {last
-          ? <Button size="medium" label="Offer your prayer" onPress={() => router.replace('/prayer')} />
+          ? <Button size="medium" label="Offer your prayer" onPress={() => router.replace(prayerAfter('reader', counted))} />
           : <IconButton icon="forward" kind="go" label="Next line" onPress={() => go(index + 1)} />}
       </View>
       <ChalisaScroll index={index} animated={!reducedMotion} bottom={DRAWER_PEEK} onMove={jump} />

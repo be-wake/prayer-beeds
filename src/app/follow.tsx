@@ -13,6 +13,7 @@ import { clock, FOLLOW_SECONDS } from '../lib/follow';
 import { lineToFollow } from '../state/app-data';
 import { useApp } from '../state/app-state';
 import { useFollowAlong } from '../state/use-follow-along';
+import { prayerAfter } from '../state/use-paath-end';
 import { useStayAwake } from '../state/use-stay-awake';
 import { useTanpura } from '../state/use-tanpura';
 import { useTheme } from '../theme/theme';
@@ -33,7 +34,7 @@ export default function FollowAlong() {
     saved.current = index;
     update({ follow: { day: dayKey(new Date()), line: index } });
   }, [index, update]);
-  useEffect(() => { if (ended) router.replace('/prayer'); }, [ended, router]);
+  useEffect(() => { if (ended) router.replace(prayerAfter('follow')); }, [ended, router]);
 
   const toggle = () => {
     if (playing === tanpura.on) tanpura.toggle(); // start and stop the drone together, unless it was set by hand

@@ -12,14 +12,14 @@ export function verseAtOffset(tops: number[], y: number): number {
   return verse;
 }
 
-/** Opens one long scroll at verse `start`, and reports the verse at the top whenever scrolling comes to rest. */
-export function useTextPlace({ start, onRest }: { start: number; onRest: (verse: number) => void }) {
+/** Opens one long scroll at verse `start`, and reports the verse at the top whenever scrolling comes to rest. `onBottom` hears whether the end is in view. */
+export function useTextPlace({ start, onRest, onBottom }: { start: number; onRest: (verse: number) => void; onBottom: (there: boolean) => void }) {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const cardTop = useRef(NaN);
   const verseTop = useRef<number[]>([]).current;
   const opened = useRef(start === 0);
-  const latest = useRef({ onRest, verse: start });
-  latest.current.onRest = onRest;
+  const latest = useRef({ onRest, onBottom, verse: start });
+  Object.assign(latest.current, { onRest, onBottom });
   const rest = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(rest.current), []);
 
@@ -33,7 +33,8 @@ export function useTextPlace({ start, onRest }: { start: number; onRest: (verse:
     setTimeout(() => scroll.current?.scrollTo({ y: Math.max(0, top - ABOVE), animated: false }), 0);
   };
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const { y } = e.nativeEvent.contentOffset;
+    const { contentOffset: { y }, contentSize, layoutMeasurement } = e.nativeEvent;
+    latest.current.onBottom(contentSize.height - layoutMeasurement.height - y < 40);
     clearTimeout(rest.current);
     rest.current = setTimeout(() => {
       const places = tops();
