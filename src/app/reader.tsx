@@ -16,6 +16,7 @@ import { dayKey } from '../lib/dates';
 import { lineToResume } from '../state/app-data';
 import { useApp } from '../state/app-state';
 import { useLinePager } from '../state/use-line-pager';
+import { useStayAwakeReading } from '../state/use-stay-awake';
 import { useTanpura } from '../state/use-tanpura';
 import { useTheme } from '../theme/theme';
 import { MAX_WIDTH } from '../theme/tokens';
@@ -47,6 +48,7 @@ export default function Reader() {
   const { verseIndex, lineIndex } = LINES[index];
   const verse = VERSES[verseIndex];
   const last = index === LINES.length - 1;
+  useStayAwakeReading(index);
 
   // A light tick on each page turn, and remember the place for today.
   const seen = useRef(index);

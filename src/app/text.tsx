@@ -7,6 +7,7 @@ import { TanpuraControls } from '../components/tanpura-controls';
 import { RomanAid, T, VerseText } from '../components/text';
 import { Button, Card, Press, ProgressBar } from '../components/ui';
 import { recitedLines, VERSES, verseName } from '../content/chalisa';
+import { useStayAwakeReading } from '../state/use-stay-awake';
 import { useTanpura } from '../state/use-tanpura';
 import { useTheme } from '../theme/theme';
 import { art } from '../theme/tokens';
@@ -17,6 +18,7 @@ export default function TextPaath() {
   const router = useRouter();
   const tanpura = useTanpura();
   const [read, setRead] = useState<string[]>([]);
+  useStayAwakeReading(read.length);
   const mark = (id: string) => setRead(read.includes(id) ? read.filter((r) => r !== id) : [...read, id]);
   return (
     <Screen footer={<Button label="Offer your prayer" onPress={() => router.replace('/prayer')} />} header={<><Header title="Text only" hindi="केवल पाठ" detail={read.length ? `${read.length} of ${VERSES.length} verses` : 'About 8 minutes'} right={<TanpuraControls tanpura={tanpura} />} /><ProgressBar label="Verses read" value={read.length / VERSES.length} /></>}>
