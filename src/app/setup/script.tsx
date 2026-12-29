@@ -21,7 +21,7 @@ export default function ScriptSetup() {
       <T kind="lead" color={colors.muted} style={{ marginTop: 6, marginBottom: 18 }}>Choose a text size and a script, and see Chaupai 1 in it. You can change this any time in Settings.</T>
       <View style={{ marginBottom: 12 }}><TextSizePicker value={data.textSize} onChange={(textSize) => update({ textSize })} /></View>
       <ScriptPicker script={data.script} showRoman={data.showRoman} onChange={update} />
-      {hasLanguageChoice && <><SectionHeader title="Explanations" hindi="अर्थ की भाषा" /><LanguageList /></>}
+      {hasLanguageChoice && <><SectionHeader title="Explanations" /><LanguageList /></>}
     </Screen>
   );
 }

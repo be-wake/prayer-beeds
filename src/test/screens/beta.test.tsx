@@ -9,9 +9,9 @@ afterEach(() => { config.supportEmail = null; });
 
 test('home counts every paath and shows the milestone ahead', async () => {
   await openApp('/home', { paathCount: 14 });
-  expect(screen.getByText('paaths so far')).toBeTruthy();
-  expect(screen.getByText('7 to go')).toBeTruthy();
-  expect(screen.getByText('पाठ १५')).toBeTruthy();
+  expect(screen.getByText('14 paaths so far')).toBeTruthy();
+  expect(screen.getByText('7 to go to 21')).toBeTruthy();
+  expect(screen.getByText('Paath 15')).toBeTruthy();
 });
 
 test('the seventh paath is marked as a milestone, the eighth is not', async () => {
@@ -67,10 +67,12 @@ test('the reminder can be previewed', async () => {
 
 test('feedback is offered only once there is an address, and carries its topic', async () => {
   await openApp('/home');
+  await press('Open menu');
   expect(screen.queryByLabelText('Send feedback')).toBeNull();
   config.supportEmail = 'hello@example.com';
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   await openApp('/home');
+  await press('Open menu');
   await press('Send feedback');
   await press('Reading');
   await fireEvent.changeText(screen.getByLabelText('Your message'), 'Lovely');

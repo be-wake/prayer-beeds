@@ -51,7 +51,7 @@ export default function FollowAlong() {
   );
   // The buttons stay in the footer: whatever the text size, only the verses scroll.
   return (
-    <Screen scroll={false} footer={controls} header={<Header title="Follow along" hindi="श्रवण" detail={`${clock(second)} of ${clock(FOLLOW_SECONDS)}`} right={<TanpuraControls tanpura={tanpura} />} />}>
+    <Screen scroll={false} footer={controls} header={<Header title="Follow along" detail={`${clock(second)} of ${clock(FOLLOW_SECONDS)}`} right={<TanpuraControls tanpura={tanpura} />} />}>
       <View style={{ paddingHorizontal: 12, paddingVertical: 12 }}><FlowerProgress reached={LINES[index].verseIndex + 1} /></View>
       {index > 0 && !playing && <Button kind="text" size="medium" label="Start from the beginning" onPress={() => goTo(0)} />}
       <ChalisaScroll index={index} animated={!reducedMotion} bottom={0} onMove={goTo} />

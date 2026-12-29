@@ -1,3 +1,4 @@
+import type { PropsWithChildren } from 'react';
 import { View } from 'react-native';
 import { plural } from '../lib/labels';
 import { bestStreak, currentStreak, week } from '../lib/streak';
@@ -7,8 +8,8 @@ import { Bud, Lotus } from './flowers';
 import { T } from './text';
 import { Card } from './ui';
 
-/** Lotus for a day read, bud for not yet. A missed day is never marked in red. */
-export function StreakWeek() {
+/** Lotus for a day read, bud for not yet. A missed day is never marked in red. Anything inside goes below the week, on the same card. */
+export function StreakWeek({ children }: PropsWithChildren) {
   const { data, now } = useApp();
   const { colors } = useTheme();
   const streak = currentStreak(data.completedDays, now);
@@ -26,6 +27,7 @@ export function StreakWeek() {
           </View>
         ))}
       </View>
+      {children}
     </Card>
   );
 }

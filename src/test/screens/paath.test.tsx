@@ -89,7 +89,8 @@ test('Text only and Follow along remember the place, and offer a fresh start', a
   expect((await savedData()).text?.read).toEqual([]);
 
   await openApp('/home', { follow: { day: today(), line: 10 } });
-  await press('Follow the tanpura. Continue from Chaupai 2');
+  expect(screen.getByText('Continue from Chaupai 2')).toBeTruthy();
+  await press('Follow the tanpura');
   expect(screen.getByText('1:00 of 9:24')).toBeTruthy();
   await press('Next line');
   expect((await savedData()).follow?.line).toBe(11);

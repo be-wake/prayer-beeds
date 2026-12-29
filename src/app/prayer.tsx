@@ -36,9 +36,9 @@ export default function Prayer() {
   }, [praying, reducedMotion, pulse]);
   if (!from) return <Redirect href="/home" />;
   const notFinished = () => { undoPaath(); router.replace(`/${from}`); };
-  const archHeight = Math.min(290, height * 0.33);
+  const archHeight = Math.min(230, height * 0.26);
   return (
-    <Screen header={<Header title="Prayer" hindi="प्रार्थना" />} contentStyle={{ alignItems: 'center' }}
+    <Screen header={<Header title="Prayer" />} contentStyle={{ alignItems: 'center' }}
       footer={<><Button label="Finish" onPress={() => router.replace('/done')} /><Button kind="text" size="medium" label="I have not finished reading" onPress={notFinished} /></>}>
       <View style={{ marginTop: 18 }}><Tag label="Your paath is counted" /></View>
       <View style={{ marginTop: 14 }}><Arch source={sceneArt.shrine} label="Hanuman at his shrine" width={archHeight * 0.8} height={archHeight} /></View>

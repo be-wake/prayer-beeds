@@ -57,6 +57,8 @@ The Devanagari text in `src/content/chalisa.ts` is the only source. Every other 
 | `npx eas-cli@latest build -p android --profile production` | The bundle for Google Play. The build number goes up by itself |
 | `npx eas-cli@latest submit -p android` | Uploads the bundle to the internal testing track, as a draft |
 
+The app declares Android's exact alarm permission so that reminders can come on time. Android 14 and later leave it off until the reader allows it, and Home and Reminders offer that. The permission is part of the build, so it needs a new one, not only an update of the code.
+
 Google Play's privacy policy address is <https://be-wake.github.io/prayer-beeds/privacy/>, which GitHub Pages serves from `docs`. Change it together with `src/app/privacy.tsx`.
 
 ## Still to plug in

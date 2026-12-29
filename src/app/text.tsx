@@ -39,7 +39,7 @@ export default function TextPaath() {
   const setRead = (ids: string[]) => change((d) => withTextPlace(d, { read: ids }, new Date()));
   const mark = (id: string) => setRead(read.includes(id) ? read.filter((r) => r !== id) : [...read, id]);
   return (
-    <Screen scrollProps={scrollProps} footer={<Button label="Offer your prayer" onPress={() => router.replace(prayerAfter('text', counted))} />} header={<><Header title="Text only" hindi="केवल पाठ" detail={read.length ? `${read.length} of ${VERSES.length} verses` : 'About 8 minutes'} right={<TanpuraControls tanpura={tanpura} />} /><ProgressBar label="Verses read" value={read.length / VERSES.length} /></>}>
+    <Screen scrollProps={scrollProps} footer={<Button label="Offer your prayer" onPress={() => router.replace(prayerAfter('text', counted))} />} header={<><Header title="Text only" detail={read.length ? `${read.length} of ${VERSES.length} verses` : 'About 8 minutes'} right={<TanpuraControls tanpura={tanpura} />} /><ProgressBar label="Verses read" value={read.length / VERSES.length} /></>}>
       <T center kind="hindi" style={{ marginTop: 18, marginBottom: 10 }}>॥ श्री ॥</T>
       <T kind="small" center style={{ marginBottom: 12 }}>Tap a flower as you finish each verse</T>
       {read.length > 0 && <Button kind="text" size="small" label="Close all flowers" style={{ marginBottom: 8 }} onPress={() => setRead([])} />}

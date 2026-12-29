@@ -30,7 +30,7 @@ async function ensureChannel(tone: Tone) {
   });
 }
 
-const content = (tone: Tone) => ({ title: 'जय श्री राम', body: 'Your daily paath is waiting.', sound: SOUND[tone] });
+const content = (tone: Tone) => ({ title: 'Jai Shri Ram', body: 'Your daily paath is waiting.', sound: SOUND[tone] });
 
 /** Why a reminder that is on may not come: the phone blocks it, or the phone may hold it back for a while. */
 export type ReminderTrouble = 'blocked' | 'late' | null;
