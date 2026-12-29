@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Animated, PanResponder, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Verse } from '../content/chalisa';
@@ -12,19 +12,24 @@ import { Button } from './ui';
 export const DRAWER_PEEK = 56;
 
 /** Pull-up drawer over the reader: word meanings, translation, and the story behind the verse. */
-export function MeaningDrawer({ verse, height }: { verse: Verse; height: number }) {
+export function MeaningDrawer({ verse, height, open, onOpen }: { verse: Verse; height: number; open: boolean; onOpen: (open: boolean) => void }) {
   const { access } = useApp();
   const { colors, reducedMotion, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const travel = height - DRAWER_PEEK - insets.bottom;
   const y = useRef(new Animated.Value(travel)).current;
 
-  const settle = (toOpen: boolean) => {
-    setOpen(toOpen);
+  const slide = (toOpen: boolean) => {
     Animated.timing(y, { toValue: toOpen ? 0 : travel, duration: reducedMotion ? 0 : motion.drawer, easing: (t) => 1 - (1 - t) ** 4, useNativeDriver: true }).start();
   };
+  const settle = (toOpen: boolean) => { onOpen(toOpen); slide(toOpen); };
+  // Closed from outside, by a Back button.
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (wasOpen.current !== open) slide(open);
+    wasOpen.current = open;
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   // Keep the resting place right when the window or insets change.
   useEffect(() => { y.setValue(open ? 0 : travel); }, [travel]); // eslint-disable-line react-hooks/exhaustive-deps
 

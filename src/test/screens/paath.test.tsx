@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from 'expo-router/testing-library';
+import { BackHandler } from 'react-native';
 import { LINES } from '../../content/chalisa';
 import { dayKey } from '../../lib/dates';
 import { PACE } from '../../lib/follow';
@@ -59,6 +60,25 @@ test('Text only and Follow along remember the place, and offer a fresh start', a
   expect((await savedData()).follow?.line).toBe(11);
   await press('Start from the beginning');
   expect(screen.getByText('0:00 of 9:24')).toBeTruthy();
+});
+
+test('Back closes the meaning first, then leaves the reader', async () => {
+  const handlers = new Set<(event: never) => boolean | null | undefined>();
+  jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_, handler) => { handlers.add(handler); return { remove: () => { handlers.delete(handler); } }; });
+  await openApp('/home');
+  await press('Begin your Paath. Your daily paath is waiting');
+  handlers.clear();
+  await press('Open meaning');
+  expect(handlers.size).toBe(1);
+  await act(async () => { expect([...handlers][0]({} as never)).toBe(true); });
+  expect(screen.getByLabelText('Open meaning')).toBeTruthy();
+  expect(handlers.size).toBe(0);
+  await press('Open meaning');
+  await press('Back');
+  expect(screen).toHavePathname('/reader');
+  await press('Back');
+  expect(screen).toHavePathname('/home');
+  jest.restoreAllMocks();
 });
 
 test('verses are shown in the chosen script, with Roman below only when asked for', async () => {

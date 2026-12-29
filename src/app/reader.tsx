@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { ArtFrame } from '../components/art-frame';
 import { ChalisaScroll } from '../components/chalisa-scroll';
@@ -15,6 +15,7 @@ import { linePlace, LINES, VERSES, verseName, type Line } from '../content/chali
 import { dayKey } from '../lib/dates';
 import { lineToResume } from '../state/app-data';
 import { useApp } from '../state/app-state';
+import { useBackCloses } from '../state/use-back-closes';
 import { useLinePager } from '../state/use-line-pager';
 import { useStayAwakeReading } from '../state/use-stay-awake';
 import { useTanpura } from '../state/use-tanpura';
@@ -51,6 +52,9 @@ export default function Reader() {
   const verse = VERSES[verseIndex];
   const last = index === LINES.length - 1;
   useStayAwakeReading(index);
+  const [meaning, setMeaning] = useState(false);
+  const closeMeaning = useCallback(() => setMeaning(false), []);
+  useBackCloses(meaning, closeMeaning);
 
   // A light tick on each page turn, and remember the place for today.
   const seen = useRef(index);
@@ -63,7 +67,7 @@ export default function Reader() {
   }, [index, update]);
 
   return (
-    <Screen scroll={false} header={<Header title={verseName(verse)} detail={linePlace(verse, lineIndex)} right={<TanpuraControls tanpura={tanpura} />} />}>
+    <Screen scroll={false} header={<Header onBack={meaning ? closeMeaning : undefined} title={verseName(verse)} detail={linePlace(verse, lineIndex)} right={<TanpuraControls tanpura={tanpura} />} />}>
       <View style={{ paddingHorizontal: 12, paddingVertical: 12 }}><FlowerProgress reached={verseIndex + 1} /></View>
       <FlatList
         key={listKey} {...listProps} data={LINES} horizontal showsHorizontalScrollIndicator={false}
@@ -84,7 +88,7 @@ export default function Reader() {
       </View>
       <ChalisaScroll index={index} animated={!reducedMotion} bottom={DRAWER_PEEK} onMove={jump} />
       <View style={styles.drawerLayer}>
-        <MeaningDrawer verse={verse} height={Math.round(window.height * 0.66)} />
+        <MeaningDrawer open={meaning} onOpen={setMeaning} verse={verse} height={Math.round(window.height * 0.66)} />
       </View>
     </Screen>
   );
