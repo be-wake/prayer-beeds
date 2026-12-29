@@ -84,7 +84,7 @@ function IntroMotif({ index }: { index: number }) {
   const text = ['जय हनुमान', 'ज्ञान गुन सागर', 'पवनसुत', 'श्री राम'][index];
   return (
     <View style={{ alignItems: 'center', gap: 4, paddingTop: 30 }}>
-      {lines.map((id) => <VerseText key={id} script={id} center scale={lines.length === 1 ? 2.2 : 1.3}>{text}</VerseText>)}
+      {lines.map((id) => <VerseText key={id} script={id} center fixed scale={lines.length === 1 ? 1.9 : 1.1}>{text}</VerseText>)}
     </View>
   );
 }

@@ -4,8 +4,8 @@ const now = new Date(2026, 2, 10, 6);
 
 test('restoring fills gaps and drops choices that no longer exist', () => {
   expect(restore(null)).toEqual(INITIAL);
-  const data = restore({ name: 'Asha', script: 'klingon', scale: 'zz', reminder: { on: true, hour: 5 } });
-  expect(data).toMatchObject({ name: 'Asha', script: 'devanagari', scale: 'cs', reminder: { on: true, hour: 5, tone: 'bell' } });
+  const data = restore({ name: 'Asha', script: 'klingon', textSize: 'huge', scale: 'zz', reminder: { on: true, hour: 5 } });
+  expect(data).toMatchObject({ name: 'Asha', script: 'devanagari', textSize: 'standard', scale: 'cs', reminder: { on: true, hour: 5, tone: 'bell' } });
 });
 
 test('a second paath on the same day counts, but the day is kept once', () => {

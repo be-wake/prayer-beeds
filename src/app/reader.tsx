@@ -22,6 +22,8 @@ import { useTheme } from '../theme/theme';
 import { MAX_WIDTH } from '../theme/tokens';
 
 const GAP = 12;
+/** The picture's share of the screen height. The verses get the rest. */
+const ART_SHARE = 0.24;
 
 const Page = memo(function Page({ line, index, size }: { line: Line; index: number; size: number }) {
   const verse = VERSES[line.verseIndex];
@@ -40,7 +42,7 @@ export default function Reader() {
   const tanpura = useTanpura();
   const window = useWindowDimensions();
   const width = Math.min(window.width, MAX_WIDTH);
-  const size = Math.round(Math.min(310, width - 80, window.height * 0.37));
+  const size = Math.round(Math.min(240, width - 80, window.height * ART_SHARE));
   const step = size + GAP;
 
   const [start] = useState(() => (fresh ? 0 : lineToResume(data, new Date())));

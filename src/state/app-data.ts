@@ -1,6 +1,7 @@
 import type { AvatarId } from '../content/avatars';
 import { SCRIPTS, type ScriptId } from '../content/scripts';
 import { SCALES, type Scale } from '../content/tanpura';
+import { TEXT_SIZES, type TextSize } from '../content/text-sizes';
 import { dayKey } from '../lib/dates';
 import type { QuizMode } from '../lib/quiz';
 import type { Reminder } from '../lib/reminders';
@@ -14,6 +15,7 @@ export type AppData = {
   avatar: AvatarId;
   script: ScriptId;
   showRoman: boolean;
+  textSize: TextSize;
   reminder: Reminder;
   trialStart: string | null;
   /** The latest time the app was open during a trial. */
@@ -31,7 +33,7 @@ export type AppData = {
 };
 
 export const INITIAL: AppData = {
-  onboarded: false, name: '', avatar: 'lotus', script: 'devanagari', showRoman: true,
+  onboarded: false, name: '', avatar: 'lotus', script: 'devanagari', showRoman: true, textSize: 'standard',
   reminder: { on: false, hour: 6, minute: 0, second: null, days: Array(7).fill(true), tone: 'bell', override: null },
   trialStart: null, trialSeen: null, subscribed: false, completedDays: [], paathCount: 0, resume: null, understood: [],
   quizBest: {}, scale: 'cs', theme: 'system',
@@ -45,6 +47,7 @@ export function restore(saved: Record<string, unknown> | null): AppData {
     reminder: { ...INITIAL.reminder, ...data.reminder },
     scale: SCALES.some((s) => s.id === data.scale) ? data.scale : INITIAL.scale,
     script: SCRIPTS.some((s) => s.id === data.script) ? data.script : INITIAL.script,
+    textSize: TEXT_SIZES.some((s) => s.id === data.textSize) ? data.textSize : INITIAL.textSize,
   };
 }
 

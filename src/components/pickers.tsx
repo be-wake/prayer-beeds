@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { verseById } from '../content/chalisa';
 import { READY_LANGUAGES, SCRIPTS, type ScriptId } from '../content/scripts';
+import { TEXT_SIZES, type TextSize } from '../content/text-sizes';
 import { clockLabel, setHalf, stepHour, stepMinute, type Time } from '../lib/dates';
 import { rhythmLabel, type Reminder } from '../lib/reminders';
 import { showsRoman } from '../state/app-data';
@@ -48,6 +49,22 @@ export function ScriptPicker({ script, showRoman, onChange }: {
           <Row first title="Show Roman below" detail="Helps with pronunciation" trailing={<Toggle label="Show Roman below" on={showRoman} onChange={(on) => onChange({ showRoman: on })} />} />
         </ListCard>
       )}
+    </View>
+  );
+}
+
+/** Three sizes, each shown with a letter of that size. */
+export function TextSizePicker({ value, onChange }: { value: TextSize; onChange: (size: TextSize) => void }) {
+  const { colors } = useTheme();
+  return (
+    <View role="radiogroup" aria-label="Text size" style={{ flexDirection: 'row', gap: 10 }}>
+      {TEXT_SIZES.map(({ id, label, scale }) => (
+        <Choice key={id} label={label} selected={id === value} onPress={() => onChange(id)}
+          style={{ flex: 1, minHeight: 84, paddingVertical: 10, alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
+          <T kind="hindi" color={colors.actionText} style={{ fontSize: 24 * scale, lineHeight: 34 * scale }}>अ</T>
+          <T kind="strong" center>{label}</T>
+        </Choice>
+      ))}
     </View>
   );
 }
