@@ -7,6 +7,7 @@ import { Tile } from '../components/home/tile';
 import { TodaysPaath } from '../components/home/todays-paath';
 import { TrialBanner } from '../components/home/trial-banner';
 import { MenuDrawer } from '../components/menu-drawer';
+import { ReminderNotice } from '../components/reminder-notice';
 import { Screen } from '../components/screen';
 import { StreakWeek } from '../components/streak-week';
 import { T } from '../components/text';
@@ -48,6 +49,7 @@ export default function Home() {
           </View>
           <Press aria-label="Your profile" onPress={() => router.push('/profile')}><Avatar id={data.avatar} size={48} /></Press>
         </View>
+        <ReminderNotice dismissible />
         <StreakWeek />
 
         <SectionHeader title="Today’s paath" hindi="आज का पाठ" />

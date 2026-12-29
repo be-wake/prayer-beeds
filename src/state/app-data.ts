@@ -26,6 +26,8 @@ export type AppData = {
   paathCount: number;
   /** Where today's paath was left, as an index into LINES. */
   resume: { day: string; line: number } | null;
+  /** Someone who is happy for reminders to come a little late is not asked again on Home. */
+  lateRemindersOk: boolean;
   /** Where Follow along was left today, as an index into LINES. */
   follow: { day: string; line: number } | null;
   /** Text only, today: the verse at the top of the screen and the ids of the verses marked as read. */
@@ -39,7 +41,7 @@ export type AppData = {
 export const INITIAL: AppData = {
   onboarded: false, name: '', avatar: 'lotus', script: 'devanagari', showRoman: true, textSize: 'standard',
   reminder: { on: false, hour: 6, minute: 0, second: null, days: Array(7).fill(true), tone: 'bell', override: null },
-  trialStart: null, trialSeen: null, subscribed: false, completedDays: [], paathCount: 0, resume: null, follow: null, text: null, understood: [],
+  trialStart: null, trialSeen: null, subscribed: false, completedDays: [], paathCount: 0, resume: null, lateRemindersOk: false, follow: null, text: null, understood: [],
   quizBest: {}, scale: 'cs', theme: 'system',
 };
 

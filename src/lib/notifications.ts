@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import { reminderPlan, type Reminder, type Tone } from './reminders';
 
 /** Browsers cannot schedule reminders, so the web version does not offer them. */
@@ -31,6 +31,24 @@ async function ensureChannel(tone: Tone) {
 }
 
 const content = (tone: Tone) => ({ title: 'जय श्री राम', body: 'Your daily paath is waiting.', sound: SOUND[tone] });
+
+/** Why a reminder that is on may not come: the phone blocks it, or the phone may hold it back for a while. */
+export type ReminderTrouble = 'blocked' | 'late' | null;
+export async function reminderTrouble(tone: Tone): Promise<ReminderTrouble> {
+  if (!remindersSupported) return null;
+  if (!(await Notifications.getPermissionsAsync()).granted) return 'blocked';
+  if (Platform.OS !== 'android') return null;
+  // A channel can be turned off by itself. It does not exist until the first reminder is set.
+  const channel = await Notifications.getNotificationChannelAsync(`paath-${tone}`);
+  if (channel?.importance === Notifications.AndroidImportance.NONE) return 'blocked';
+  return (await Notifications.getExactAlarmPermissionsAsync()).granted ? null : 'late';
+}
+
+/** Asks the phone to put it right, on its own settings screen where that is the only way. */
+export async function fixReminderTrouble(trouble: 'blocked' | 'late', tone: Tone): Promise<void> {
+  if (trouble === 'late') await Notifications.requestExactAlarmPermissionsAsync();
+  else if (!(await requestNotifications()) || (await reminderTrouble(tone)) === 'blocked') await Linking.openSettings();
+}
 
 /** Shows the reminder now, exactly as it will arrive. False when notifications are not allowed. */
 export async function previewReminder(tone: Tone): Promise<boolean> {

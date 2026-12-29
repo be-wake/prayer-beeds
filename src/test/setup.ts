@@ -6,10 +6,13 @@ jest.mock('expo-notifications', () => ({
   setNotificationChannelAsync: jest.fn(async () => null),
   requestPermissionsAsync: jest.fn(async () => ({ granted: true })),
   getPermissionsAsync: jest.fn(async () => ({ granted: true })),
+  getNotificationChannelAsync: jest.fn(async () => null),
+  getExactAlarmPermissionsAsync: jest.fn(async () => ({ granted: true })),
+  requestExactAlarmPermissionsAsync: jest.fn(async () => ({ granted: true })),
   cancelAllScheduledNotificationsAsync: jest.fn(async () => {}),
   scheduleNotificationAsync: jest.fn(async () => 'id'),
   SchedulableTriggerInputTypes: { DATE: 'date', WEEKLY: 'weekly' },
-  AndroidImportance: { HIGH: 4 },
+  AndroidImportance: { NONE: 2, HIGH: 6 },
 }));
 
 jest.mock('expo-audio', () => {

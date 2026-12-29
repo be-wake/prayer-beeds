@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import { RhythmPicker, TimePicker } from '../components/pickers';
+import { ReminderNotice } from '../components/reminder-notice';
 import { Header, Screen } from '../components/screen';
 import { T } from '../components/text';
 import { useToast } from '../components/toast';
@@ -44,7 +45,8 @@ export default function Reminders() {
       <ListCard>
         <Row first icon="bell" title="Daily reminder" detail="Your daily paath is waiting" trailing={<Toggle label="Daily reminder" on={reminder.on} onChange={toggle} />} />
       </ListCard>
-      {refused && (
+      <ReminderNotice />
+      {refused && !reminder.on && (
         <View style={{ gap: 8, marginTop: 12 }}>
           <T color={colors.muted}>Notifications are turned off for this app in your phone’s settings.</T>
           <Button kind="secondary" size="medium" label="Open phone settings" onPress={() => Linking.openSettings()} />
